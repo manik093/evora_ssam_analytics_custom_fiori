@@ -1,0 +1,46 @@
+.ssamPage .sapMPageEnableScrolling { background: var(--sapBackgroundColor); }
+
+.ssamHeader { padding: 1rem 1rem 0.5rem; }
+.ssamContent { padding: 0 1rem 1rem; }
+.ssamTabs .sapMITH { margin: 0 1rem; border-radius: 0.75rem; }
+
+.ssamPanel {
+    background: var(--sapTile_Background);
+    border: 1px solid var(--sapTile_BorderColor);
+    border-radius: 0.75rem;
+    box-shadow: var(--sapContent_Shadow0);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+}
+.ssamFilter { margin: 0.25rem 1rem 0.25rem 0; }
+
+.ssamSectionTitle { margin: 0.25rem 0 0.5rem; }
+.ssamTiles { margin-bottom: 0.5rem; }
+.ssamTile {
+    background: var(--sapTile_Background);
+    border: 1px solid var(--sapTile_BorderColor);
+    border-radius: 0.75rem;
+    box-shadow: var(--sapContent_Shadow0);
+    padding: 0.75rem 1rem;
+    margin: 0 1rem 1rem 0;
+    min-width: 13rem;
+    flex: 1 1 13rem;
+}
+
+.sapMText.ssamKpi { font-size: 2rem; line-height: 2.5rem; margin-top: 0.5rem; color: var(--sapTile_TextColor); }
+.sapMText.ssamKpiSuffix { font-size: 1rem; margin-left: 0.25rem; color: var(--sapContent_LabelColor); }
+.sapMText.ssamMuted { color: var(--sapContent_LabelColor); font-size: 0.75rem; }
+.sapMText.ssamStrong { font-weight: bold; }
+
+.ssamGrid { margin: 0 -0.5rem; }
+.ssamCard { width: 100%; }
+.ssamCardBody { padding: 0 1rem 1rem; box-sizing: border-box; }
+
+.ssamLegend { margin-left: 1rem; min-width: 14rem; flex: 1; }
+.ssamLegend .sapMLIB { padding: 0; }
+.ssamLegendRow { padding: 0.25rem 0; }
+
+.ssamFunnelStep { margin-bottom: 0.75rem; }
+.ssamFunnelBar.sapMPI { height: 1rem; margin: 0.25rem 0 0; }
+
+.ssamFootnote { padding: 0.5rem 1rem 1rem; }

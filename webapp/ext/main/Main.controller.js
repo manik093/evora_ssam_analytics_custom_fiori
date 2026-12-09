@@ -1,0 +1,551 @@
+sap.ui.define([
+    "sap/fe/core/PageController",
+    "sap/ui/model/json/JSONModel",
+    "sap/ui/core/format/DateFormat",
+    "sap/m/MessageBox",
+    "sap/m/MessageToast"
+], function (PageController, JSONModel, DateFormat, MessageBox, MessageToast) {
+    "use strict";
+
+    // ---------- helpers ----------
+    var DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var GRANULARITY_ORDER = { D: 1, W: 2, M: 3, Q: 4 };
+    var BAND_COLORS = ["#36A41D", "#1873B4", "#E9A23B", "#D20A0A"];
+
+    var oMedium = DateFormat.getDateInstance({ pattern: "dd MMM yyyy" });
+    var oShort = DateFormat.getDateInstance({ pattern: "dd MMM" });
+    var oDateTime = DateFormat.getDateTimeInstance({ pattern: "dd MMM yyyy, HH:mm" });
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+    function parseIso(s) {
+        if (!s) { return null; }
+        var p = String(s).substring(0, 10).split("-");
+        return new Date(+p[0], +p[1] - 1, +p[2]);
+    }
+    function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function addDays(d, n) { var r = new Date(d); r.setDate(r.getDate() + n); return r; }
+    function minDate(a, b) { return a < b ? a : b; }
+    function quote(s) { return "'" + String(s).replace(/'/g, "''") + "'"; }
+    function anyOf(sProp, aValues) {
+        return aValues && aValues.length
+            ? "(" + aValues.map(function (v) { return sProp + " eq " + quote(v); }).join(" or ") + ")"
+            : "";
+    }
+    function and() { return Array.prototype.filter.call(arguments, Boolean).join(" and "); }
+    function filterStep(s) { return s ? "filter(" + s + ")/" : ""; }
+    function num(v) { return v === null || v === undefined || v === "" ? 0 : Number(v); }
+    function int(n) { return Math.round(n).toLocaleString(); }
+    function workingDays(from, to) {
+        var n = 0;
+        for (var d = new Date(from); d <= to; d = addDays(d, 1)) {
+            var w = d.getDay();
+            if (w !== 0 && w !== 6) { n++; }
+        }
+        return n;
+    }
+    function deltaText(v, decimals, unit) {
+        return (v >= 0 ? "▲ " : "▼ ") + Math.abs(v).toFixed(decimals) + (unit || "");
+    }
+
+    return PageController.extend("evora.ssamanalyticstool.ext.main.Main", {
+
+        // ---------- lifecycle ----------
+        onInit: function () {
+            if (PageController.prototype.onInit) {
+                PageController.prototype.onInit.apply(this, arguments);
+            }
+            var today = startOfDay(new Date());
+            this._ui = new JSONModel({
+                busy: false,
+                asOf: "",
+                filter: {
+                    from: new Date(today.getFullYear(), today.getMonth(), 1),
+                    to: today,
+                    apps: [],
+                    techs: [],
+                    compare: "previous"
+                },
+                apps: [],
+                techList: [],
+                granularities: [],
+                granularity: "D",
+                kpi: {},
+                trend: [],
+                trendNote: false,
+                bands: [],
+                bandNote: "",
+                totalRegisteredText: "",
+                weekday: [],
+                weekdaySubtitle: "Technician-days per weekday · last 4 weeks",
+                funnel: [],
+                neverSyncedMessage: "",
+                technicians: [],
+                rows: [],
+                tableFilter: "all",
+                search: "",
+                counts: { all: 0, inactive: 0, never: 0, active: 0 }
+            });
+            this._ui.setSizeLimit(10000);
+            this.getView().setModel(this._ui, "ui");
+            this._setupCharts();
+        },
+
+        onBeforeRendering: function () {
+            if (this._started) { return; }
+            this._started = true;
+            this._loadValueHelps()
+                .then(this._loadAll.bind(this))
+                .catch(this._showError.bind(this));
+        },
+
+        // ---------- configuration ----------
+        _getConfig: function () {
+            var oDefault = {
+                utilizationTargetPct: 85,
+                engagementBands: { highlyActiveRatio: 0.75, regularRatio: 0.25 },
+                staleSyncDays: 30
+            };
+            try {
+                return this.getAppComponent().getManifestEntry("/sap.ui5/config/technicianUtilization") || oDefault;
+            } catch (e) {
+                return oDefault;
+            }
+        },
+
+        _getModel: function () {
+            return this.getView().getModel("analytics") || this.getAppComponent().getModel("analytics");
+        },
+
+        // ---------- OData helpers ($apply queries run on the "analytics" model) ----------
+        _apply: function (sPath, sApply) {
+            var oBinding = this._getModel().bindList(sPath, undefined, undefined, undefined, { $apply: sApply });
+            return oBinding.requestContexts(0, 10000).then(function (aCtx) {
+                var aData = aCtx.map(function (c) { return c.getObject(); });
+                oBinding.destroy();
+                return aData;
+            });
+        },
+
+        _list: function (sPath, sSelect, sFilter) {
+            var mParams = { $select: sSelect };
+            if (sFilter) { mParams.$filter = sFilter; }
+            var oBinding = this._getModel().bindList(sPath, undefined, undefined, undefined, mParams);
+            return oBinding.requestContexts(0, 10000).then(function (aCtx) {
+                var aData = aCtx.map(function (c) { return c.getObject(); });
+                oBinding.destroy();
+                return aData;
+            });
+        },
+
+        _showError: function (oError) {
+            this._ui.setProperty("/busy", false);
+            MessageBox.error((oError && oError.message) || String(oError));
+        },
+
+        // ---------- value helps ----------
+        _loadValueHelps: function () {
+            var that = this;
+            return Promise.all([
+                this._list("/MobileApplicationVH", "MobileApplication"),
+                this._list("/GranularityVH", "Granularity,GranularityText"),
+                this._list("/Technician", "MobileUser,TechnicianName")
+            ]).then(function (r) {
+                that._ui.setProperty("/apps", r[0]);
+                r[1].sort(function (a, b) {
+                    return (GRANULARITY_ORDER[a.Granularity] || 9) - (GRANULARITY_ORDER[b.Granularity] || 9);
+                });
+                that._ui.setProperty("/granularities", r[1]);
+                r[2].sort(function (a, b) { return (a.TechnicianName || "").localeCompare(b.TechnicianName || ""); });
+                that._ui.setProperty("/techList", r[2]);
+            });
+        },
+
+        // ---------- periods ----------
+        _range: function () {
+            var f = this._ui.getProperty("/filter");
+            var today = startOfDay(new Date());
+            var from = startOfDay(f.from);
+            var to = minDate(startOfDay(f.to), today);
+            return { from: from, to: to, today: today, prev: this._previousRange(from, to, f.compare) };
+        },
+
+        _previousRange: function (from, to, sMode) {
+            if (sMode === "none") { return null; }
+            if (sMode === "lastYear") {
+                var a = new Date(from), b = new Date(to);
+                a.setFullYear(a.getFullYear() - 1);
+                b.setFullYear(b.getFullYear() - 1);
+                return { from: a, to: b };
+            }
+            // Month-to-date: compare with the same days of the previous month
+            if (from.getDate() === 1 && from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
+                var pFrom = new Date(from.getFullYear(), from.getMonth() - 1, 1);
+                var pEnd = new Date(from.getFullYear(), from.getMonth(), 0);
+                return { from: pFrom, to: minDate(new Date(pFrom.getFullYear(), pFrom.getMonth(), to.getDate()), pEnd) };
+            }
+            var len = Math.round((to - from) / 86400000);
+            var pTo = addDays(from, -1);
+            return { from: addDays(pTo, -len), to: pTo };
+        },
+
+        _compareLabel: function () {
+            return this._ui.getProperty("/filter/compare") === "lastYear" ? "vs. same period last year" : "vs. previous period";
+        },
+
+        // ---------- main load ----------
+        onGo: function () {
+            var f = this._ui.getProperty("/filter");
+            if (!f.from || !f.to) {
+                MessageToast.show("Select a period first.");
+                return;
+            }
+            this._loadAll();
+        },
+
+        _loadAll: function () {
+            var that = this;
+            var f = this._ui.getProperty("/filter");
+            var r = this._range();
+            var sApp = anyOf("MobileApplication", f.apps);
+            var sTech = anyOf("MobileUser", f.techs);
+            var fActivity = function (a, b) {
+                return and("ActivityDate ge " + iso(a), "ActivityDate le " + iso(b), sApp, sTech);
+            };
+            var weekFrom = addDays(r.to, -27);
+
+            this._ui.setProperty("/busy", true);
+            this._loadTrend();
+
+            return Promise.all([
+                // 0 registered + never synced (as of today)
+                this._apply("/Technician", filterStep(and(sApp, sTech)) +
+                    "aggregate(RegisteredTechnicians,NeverSyncedTechnicians)"),
+                // 1 newly registered in period
+                this._apply("/Technician", filterStep(and("RegisteredOnDate ge " + iso(r.from),
+                    "RegisteredOnDate le " + iso(r.to), sApp, sTech)) + "aggregate(RegisteredTechnicians)"),
+                // 2 activity per technician in period
+                this._apply("/TechnicianActivityDay", "filter(" + fActivity(r.from, r.to) + ")/" +
+                    "groupby((MobileUserInternal),aggregate(TechnicianDays,NumberOfSessions))"),
+                // 3 activity per technician in comparison period
+                r.prev ? this._apply("/TechnicianActivityDay", "filter(" + fActivity(r.prev.from, r.prev.to) + ")/" +
+                    "groupby((MobileUserInternal),aggregate(TechnicianDays))") : Promise.resolve(null),
+                // 4 registered at end of comparison period
+                r.prev ? this._apply("/Technician", filterStep(and("RegisteredOnDate le " + iso(r.prev.to), sApp, sTech)) +
+                    "aggregate(RegisteredTechnicians)") : Promise.resolve(null),
+                // 5 technician list
+                this._list("/Technician",
+                    "MobileUserInternal,MobileUser,TechnicianName,MobileApplication,RegisteredOnDate,LastSyncDate,DaysSinceLastSync,HasNeverSynced",
+                    and(sApp, sTech)),
+                // 6 activity by weekday, last 4 weeks
+                this._apply("/TechnicianActivityDay", "filter(" + fActivity(weekFrom, r.to) + ")/" +
+                    "groupby((WeekDay,WeekDayName),aggregate(TechnicianDays))")
+            ]).then(function (res) {
+                that._process(res, r, weekFrom);
+                that._ui.setProperty("/asOf", "Live data · as of " + oDateTime.format(new Date()));
+                that._ui.setProperty("/busy", false);
+            }).catch(this._showError.bind(this));
+        },
+
+        _process: function (res, r, weekFrom) {
+            var cfg = this._getConfig();
+            var target = cfg.utilizationTargetPct;
+            var highRatio = cfg.engagementBands.highlyActiveRatio;
+            var regularRatio = cfg.engagementBands.regularRatio;
+
+            var reg = res[0][0] || {};
+            var registered = num(reg.RegisteredTechnicians);
+            var neverSynced = num(reg.NeverSyncedTechnicians);
+            var newly = num(res[1][0] && res[1][0].RegisteredTechnicians);
+
+            // current period activity
+            var actMap = {}, active = 0, daysSum = 0;
+            res[2].forEach(function (a) {
+                var d = num(a.TechnicianDays);
+                actMap[a.MobileUserInternal] = { days: d, sessions: num(a.NumberOfSessions) };
+                if (d > 0) { active++; daysSum += d; }
+            });
+            var wDays = Math.max(workingDays(r.from, r.to), 1);
+            var avg = active ? daysSum / active : 0;
+            var rate = registered ? active / registered * 100 : 0;
+
+            // comparison period
+            var kpi = {
+                registered: int(registered),
+                newlyText: "+" + int(newly) + " newly registered in period",
+                active: int(active),
+                rateSubtitle: "Active ÷ registered · target " + target + " %",
+                rateText: rate.toFixed(1) + " %",
+                rateState: rate >= target ? "Success" : "Warning",
+                inactive: int(Math.max(registered - active, 0)),
+                neverSyncedText: int(neverSynced) + " have never synced",
+                neverSyncedNum: neverSynced,
+                avgDays: avg.toFixed(1),
+                avgOfText: "of " + wDays + " working days",
+                activeDeltaText: "", activeDeltaState: "None",
+                avgDeltaText: "", avgDeltaState: "None"
+            };
+            var sTarget = rate >= target ? "at or above target" : "below target";
+            kpi.rateDeltaText = sTarget;
+
+            if (r.prev && res[3]) {
+                var pActive = 0, pDays = 0;
+                res[3].forEach(function (a) {
+                    var d = num(a.TechnicianDays);
+                    if (d > 0) { pActive++; pDays += d; }
+                });
+                var pRegistered = num(res[4] && res[4][0] && res[4][0].RegisteredTechnicians);
+                var pRate = pRegistered ? pActive / pRegistered * 100 : 0;
+                var pAvg = pActive ? pDays / pActive : 0;
+                var sCmp = this._compareLabel();
+
+                kpi.activeDeltaText = deltaText(active - pActive, 0) + " " + sCmp;
+                kpi.activeDeltaState = active >= pActive ? "Success" : "Error";
+                kpi.rateDeltaText = deltaText(rate - pRate, 1, " pp") + " · " + sTarget;
+                kpi.avgDeltaText = deltaText(avg - pAvg, 1) + " " + sCmp;
+                kpi.avgDeltaState = avg >= pAvg ? "Success" : "Error";
+            }
+            this._ui.setProperty("/kpi", kpi);
+
+            // engagement bands
+            var highMin = Math.ceil(highRatio * wDays);
+            var regMin = Math.max(Math.ceil(regularRatio * wDays), 1);
+            var bandOf = function (days) {
+                if (days <= 0) { return "Inactive"; }
+                if (days >= highMin) { return "Highly active"; }
+                if (days >= regMin) { return "Regular"; }
+                return "Occasional";
+            };
+            var counts = { "Highly active": 0, "Regular": 0, "Occasional": 0, "Inactive": 0 };
+
+            var today = r.today;
+            var staleDays = cfg.staleSyncDays;
+            var technicians = res[5].map(function (t) {
+                var a = actMap[t.MobileUserInternal] || { days: 0, sessions: 0 };
+                var band = bandOf(a.days);
+                counts[band]++;
+                var never = t.HasNeverSynced === true;
+                var lastSync = parseIso(t.LastSyncDate);
+                var daysSince = never || !lastSync ? null : num(t.DaysSinceLastSync);
+                var regOn = parseIso(t.RegisteredOnDate);
+                return {
+                    name: t.TechnicianName,
+                    user: t.MobileUser,
+                    app: t.MobileApplication,
+                    status: never ? "Never Synced" : (a.days > 0 ? "Active" : "Inactive"),
+                    statusState: never || a.days === 0 ? "Error" : "Success",
+                    statusKey: never ? "never" : (a.days > 0 ? "active" : "inactive"),
+                    engagement: band,
+                    activeDays: a.days,
+                    syncs: a.sessions,
+                    lastSyncText: lastSync ? oMedium.format(lastSync) : "–",
+                    lastSyncIso: lastSync ? iso(lastSync) : "",
+                    daysSince: daysSince,
+                    daysSinceText: daysSince === null ? "–" : String(daysSince),
+                    daysSinceState: daysSince !== null && daysSince > staleDays ? "Error" : "None",
+                    registeredOnText: regOn ? oMedium.format(regOn) : "",
+                    registeredOnIso: regOn ? iso(regOn) : ""
+                };
+            });
+            technicians.sort(function (a, b) {
+                var av = a.daysSince === null ? Infinity : a.daysSince;
+                var bv = b.daysSince === null ? Infinity : b.daysSince;
+                return bv - av;
+            });
+
+            var rangeText = function (lo, hi) {
+                if (hi < lo) { return "–"; }
+                return lo === hi ? lo + " day" + (lo === 1 ? "" : "s") : lo + "–" + hi + " days";
+            };
+            this._ui.setProperty("/bands", [
+                { band: "Highly active", count: counts["Highly active"], range: highMin + "+ of " + wDays + " days", color: BAND_COLORS[0] },
+                { band: "Regular", count: counts["Regular"], range: rangeText(regMin, highMin - 1), color: BAND_COLORS[1] },
+                { band: "Occasional", count: counts["Occasional"], range: rangeText(1, regMin - 1), color: BAND_COLORS[2] },
+                { band: "Inactive", count: counts["Inactive"], range: "0 days", color: BAND_COLORS[3] }
+            ]);
+            this._ui.setProperty("/totalRegisteredText", int(technicians.length) + " registered");
+            this._ui.setProperty("/bandNote", "Band limits are set in the app configuration (default " +
+                Math.round(highRatio * 100) + " % / " + Math.round(regularRatio * 100) + " % of working days).");
+
+            // funnel
+            var funnelBase = registered || 1;
+            var synced = Math.max(registered - neverSynced, 0);
+            this._ui.setProperty("/funnel", [
+                { label: "Registered", value: registered },
+                { label: "Synced at least once", value: synced },
+                { label: "Active in period", value: active },
+                { label: "Highly active", value: counts["Highly active"] }
+            ].map(function (s) {
+                var pct = Math.round(s.value / funnelBase * 100);
+                return { label: s.label, pct: pct, valueText: int(s.value) + " · " + pct + " %" };
+            }));
+            this._ui.setProperty("/neverSyncedMessage", int(neverSynced) +
+                " technicians are registered but have never synced – onboarding candidates.");
+
+            // weekday
+            var weekday = res[6].map(function (w) {
+                return {
+                    order: num(w.WeekDay),
+                    day: (w.WeekDayName || "").substring(0, 3) || w.WeekDay,
+                    days: num(w.TechnicianDays)
+                };
+            }).sort(function (a, b) { return a.order - b.order; });
+            this._ui.setProperty("/weekday", weekday);
+            this._ui.setProperty("/weekdaySubtitle", "Technician-days per weekday · last 4 weeks (" +
+                oShort.format(weekFrom) + " – " + oShort.format(r.to) + ")");
+
+            // table
+            this._ui.setProperty("/technicians", technicians);
+            this._ui.setProperty("/counts", {
+                all: technicians.length,
+                inactive: technicians.filter(function (t) { return t.activeDays === 0; }).length,
+                never: technicians.filter(function (t) { return t.statusKey === "never"; }).length,
+                active: technicians.filter(function (t) { return t.activeDays > 0; }).length
+            });
+            this._applyTableFilter();
+        },
+
+        // ---------- utilization trend ----------
+        onGranularityChange: function () {
+            this._loadTrend();
+        },
+
+        _loadTrend: function () {
+            var that = this;
+            var f = this._ui.getProperty("/filter");
+            var g = this._ui.getProperty("/granularity") || "D";
+            var r = this._range();
+            var to = r.to, from;
+
+            if (g === "D") {
+                from = r.from;
+            } else if (g === "W") {
+                from = addDays(to, -7 * 11);
+            } else if (g === "M") {
+                from = new Date(to.getFullYear(), to.getMonth() - 11, 1);
+            } else if (g === "Q") {
+                from = new Date(to.getFullYear(), to.getMonth() - 21, 1);
+            } else {
+                from = addDays(to, -365);
+            }
+
+            this._ui.setProperty("/trendNote", (f.techs || []).length > 0);
+
+            // PeriodKey is grouped together with PeriodLabel: grouping by the label alone
+            // fails in RAP ("Context element PERIODKEY for element PERIODLABEL not in result").
+            var sApply = "filter(" + and("Granularity eq " + quote(g), "PeriodEndDate ge " + iso(from),
+                "PeriodStartDate le " + iso(to), anyOf("MobileApplication", f.apps)) + ")/" +
+                "groupby((PeriodKey,PeriodLabel,PeriodStartDate,PeriodEndDate),aggregate(ActiveTechnicians,RegisteredTechnicians))";
+
+            return this._apply("/UtilizationTrend", sApply).then(function (aRows) {
+                var today = r.today;
+                var trend = aRows.sort(function (a, b) {
+                    return String(a.PeriodKey).localeCompare(String(b.PeriodKey));
+                }).map(function (p) {
+                    var start = parseIso(p.PeriodStartDate), end = parseIso(p.PeriodEndDate) || start;
+                    var current = start && start <= today && today <= end;
+                    var label;
+                    if (g === "D" && start) {
+                        label = current ? "Today" : DAY_NAMES[start.getDay()] + " " + start.getDate();
+                    } else {
+                        label = p.PeriodLabel + (current ? " (current)" : "");
+                    }
+                    var active = num(p.ActiveTechnicians), registered = num(p.RegisteredTechnicians);
+                    return {
+                        label: label,
+                        active: active,
+                        rate: registered ? Math.round(active / registered * 1000) / 10 : 0
+                    };
+                });
+                that._ui.setProperty("/trend", trend);
+            }).catch(this._showError.bind(this));
+        },
+
+        // ---------- table ----------
+        onTableFilter: function () {
+            this._applyTableFilter();
+        },
+
+        onTableSearch: function () {
+            this._applyTableFilter();
+        },
+
+        _applyTableFilter: function () {
+            var sKey = this._ui.getProperty("/tableFilter");
+            var sQuery = (this._ui.getProperty("/search") || "").toLowerCase();
+            var rows = this._ui.getProperty("/technicians").filter(function (t) {
+                if (sKey === "inactive" && t.activeDays !== 0) { return false; }
+                if (sKey === "never" && t.statusKey !== "never") { return false; }
+                if (sKey === "active" && t.activeDays === 0) { return false; }
+                if (sQuery) {
+                    return (t.name || "").toLowerCase().indexOf(sQuery) > -1 ||
+                        (t.user || "").toLowerCase().indexOf(sQuery) > -1;
+                }
+                return true;
+            });
+            this._ui.setProperty("/rows", rows);
+        },
+
+        onExport: function () {
+            var aRows = this._ui.getProperty("/rows");
+            sap.ui.require(["sap/ui/export/Spreadsheet", "sap/ui/export/library"], function (Spreadsheet, exportLibrary) {
+                var T = exportLibrary.EdmType;
+                var oSheet = new Spreadsheet({
+                    workbook: {
+                        columns: [
+                            { label: "Technician", property: "name", type: T.String },
+                            { label: "User", property: "user", type: T.String },
+                            { label: "Mobile Application", property: "app", type: T.String },
+                            { label: "Status", property: "status", type: T.String },
+                            { label: "Engagement", property: "engagement", type: T.String },
+                            { label: "Active Days", property: "activeDays", type: T.Number },
+                            { label: "Syncs", property: "syncs", type: T.Number },
+                            { label: "Last Sync", property: "lastSyncIso", type: T.String },
+                            { label: "Days Since Last Sync", property: "daysSince", type: T.Number },
+                            { label: "Registered On", property: "registeredOnIso", type: T.String }
+                        ]
+                    },
+                    dataSource: aRows,
+                    fileName: "Technician_Activity.xlsx",
+                    worker: false
+                });
+                oSheet.build().finally(function () { oSheet.destroy(); });
+            });
+        },
+
+        // ---------- charts ----------
+        _setupCharts: function () {
+            var oAxisCommon = { title: { visible: false } };
+
+            this.byId("trendChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "bottom" } },
+                plotArea: {
+                    dataShape: { primaryAxis: ["bar"], secondaryAxis: ["line"] },
+                    primaryValuesColorPalette: ["#5899DA"],
+                    secondaryValuesColorPalette: ["#E8743B"],
+                    secondaryScale: { fixedRange: true, minValue: 0, maxValue: 100 },
+                    dataLabel: { visible: false }
+                },
+                valueAxis: oAxisCommon,
+                valueAxis2: oAxisCommon,
+                categoryAxis: oAxisCommon
+            });
+
+            this.byId("engagementChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: { colorPalette: BAND_COLORS, dataLabel: { visible: true } }
+            });
+
+            this.byId("weekdayChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: { colorPalette: ["#5899DA"], dataLabel: { visible: true } },
+                valueAxis: oAxisCommon,
+                categoryAxis: oAxisCommon
+            });
+        }
+    });
+});

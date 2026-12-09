@@ -1,0 +1,327 @@
+<mvc:View
+    controllerName="evora.ssamanalyticstool.ext.main.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    height="100%">
+
+    <Page id="ssamPage" showHeader="false" class="ssamPage">
+        <content>
+
+            <!-- Page header -->
+            <HBox justifyContent="SpaceBetween" alignItems="End" class="ssamHeader">
+                <VBox>
+                    <Title text="SSAM Analytics" level="H1" titleStyle="H3"/>
+                    <Text text="How technicians use SAP Service and Asset Manager" class="ssamMuted"/>
+                </VBox>
+                <Text text="{ui>/asOf}" class="ssamMuted"/>
+            </HBox>
+
+            <IconTabBar id="ssamTabs" selectedKey="utilization" expandable="false"
+                        headerMode="Inline" applyContentPadding="false" class="ssamTabs">
+                <items>
+                    <IconTabFilter key="overview" text="Overview">
+                        <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>
+                    </IconTabFilter>
+
+                    <IconTabFilter key="utilization" text="Technician Utilization">
+                        <VBox busy="{ui>/busy}" busyIndicatorDelay="0" class="ssamContent">
+
+                            <!-- 1 Filter bar -->
+                            <HBox wrap="Wrap" alignItems="End" class="ssamPanel ssamFilterBar">
+                                <VBox class="ssamFilter">
+                                    <Label text="Period" labelFor="fPeriod"/>
+                                    <DateRangeSelection id="fPeriod" width="16rem" displayFormat="dd MMM yyyy"
+                                                        dateValue="{ui>/filter/from}" secondDateValue="{ui>/filter/to}"/>
+                                </VBox>
+                                <VBox class="ssamFilter">
+                                    <Label text="Mobile Application" labelFor="fApp"/>
+                                    <MultiComboBox id="fApp" width="16rem" placeholder="All applications"
+                                                   selectedKeys="{ui>/filter/apps}" items="{ui>/apps}">
+                                        <core:Item key="{ui>MobileApplication}" text="{ui>MobileApplication}"/>
+                                    </MultiComboBox>
+                                </VBox>
+                                <VBox class="ssamFilter">
+                                    <Label text="Technician" labelFor="fTech"/>
+                                    <MultiComboBox id="fTech" width="16rem" placeholder="All technicians" showSecondaryValues="true"
+                                                   selectedKeys="{ui>/filter/techs}" items="{path: 'ui>/techList', length: 5000}">
+                                        <core:ListItem key="{ui>MobileUser}" text="{ui>TechnicianName}" additionalText="{ui>MobileUser}"/>
+                                    </MultiComboBox>
+                                </VBox>
+                                <VBox class="ssamFilter">
+                                    <Label text="Compare With" labelFor="fCompare"/>
+                                    <Select id="fCompare" width="14rem" selectedKey="{ui>/filter/compare}">
+                                        <core:Item key="previous" text="Previous period"/>
+                                        <core:Item key="lastYear" text="Same period last year"/>
+                                        <core:Item key="none" text="No comparison"/>
+                                    </Select>
+                                </VBox>
+                                <Button text="Go" type="Emphasized" press=".onGo" class="ssamFilter"/>
+                            </HBox>
+
+                            <!-- 2 Key figures -->
+                            <Title text="Key Figures" level="H2" titleStyle="H6" class="ssamSectionTitle"/>
+                            <HBox wrap="Wrap" class="ssamTiles">
+                                <VBox class="ssamTile">
+                                    <Text text="Registered Technicians" class="ssamStrong"/>
+                                    <Text text="Unlocked, valid role · as of today" class="ssamMuted"/>
+                                    <Text text="{ui>/kpi/registered}" class="ssamKpi"/>
+                                    <ObjectStatus text="{ui>/kpi/newlyText}" state="Success"/>
+                                </VBox>
+                                <VBox class="ssamTile">
+                                    <Text text="Active Technicians" class="ssamStrong"/>
+                                    <Text text="At least 1 sync in period" class="ssamMuted"/>
+                                    <Text text="{ui>/kpi/active}" class="ssamKpi"/>
+                                    <ObjectStatus text="{ui>/kpi/activeDeltaText}" state="{ui>/kpi/activeDeltaState}"/>
+                                </VBox>
+                                <VBox class="ssamTile">
+                                    <Text text="Utilization Rate" class="ssamStrong"/>
+                                    <Text text="{ui>/kpi/rateSubtitle}" class="ssamMuted"/>
+                                    <Text text="{ui>/kpi/rateText}" class="ssamKpi"/>
+                                    <ObjectStatus text="{ui>/kpi/rateDeltaText}" state="{ui>/kpi/rateState}"/>
+                                </VBox>
+                                <VBox class="ssamTile">
+                                    <Text text="Inactive Technicians" class="ssamStrong"/>
+                                    <Text text="Registered, no sync in period" class="ssamMuted"/>
+                                    <Text text="{ui>/kpi/inactive}" class="ssamKpi"/>
+                                    <ObjectStatus text="{ui>/kpi/neverSyncedText}" state="Error"/>
+                                </VBox>
+                                <VBox class="ssamTile">
+                                    <Text text="Avg. Active Days" class="ssamStrong"/>
+                                    <Text text="Per active technician" class="ssamMuted"/>
+                                    <HBox alignItems="Baseline">
+                                        <Text text="{ui>/kpi/avgDays}" class="ssamKpi"/>
+                                        <Text text="{ui>/kpi/avgOfText}" class="ssamKpiSuffix"/>
+                                    </HBox>
+                                    <ObjectStatus text="{ui>/kpi/avgDeltaText}" state="{ui>/kpi/avgDeltaState}"/>
+                                </VBox>
+                            </HBox>
+
+                            <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1" containerQuery="false" class="ssamGrid">
+
+                                <!-- 3 Utilization trend -->
+                                <f:Card class="ssamCard">
+                                    <f:layoutData><l:GridData span="XL7 L7 M12 S12"/></f:layoutData>
+                                    <f:header>
+                                        <card:Header title="Utilization Trend"
+                                                     subtitle="Active technicians (columns) and utilization rate (line) per period"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox width="100%" class="ssamCardBody">
+                                            <HBox justifyContent="End">
+                                                <SegmentedButton selectedKey="{ui>/granularity}" items="{ui>/granularities}"
+                                                                 selectionChange=".onGranularityChange">
+                                                    <items>
+                                                        <SegmentedButtonItem key="{ui>Granularity}" text="{ui>GranularityText}"/>
+                                                    </items>
+                                                </SegmentedButton>
+                                            </HBox>
+                                            <viz:VizFrame id="trendChart" vizType="dual_combination" width="100%" height="320px"
+                                                          uiConfig="{applicationSet:'fiori'}">
+                                                <viz:dataset>
+                                                    <viz.data:FlattenedDataset data="{ui>/trend}">
+                                                        <viz.data:dimensions>
+                                                            <viz.data:DimensionDefinition name="Period" value="{ui>label}"/>
+                                                        </viz.data:dimensions>
+                                                        <viz.data:measures>
+                                                            <viz.data:MeasureDefinition name="Active technicians" value="{ui>active}"/>
+                                                            <viz.data:MeasureDefinition name="Utilization rate (%)" value="{ui>rate}"/>
+                                                        </viz.data:measures>
+                                                    </viz.data:FlattenedDataset>
+                                                </viz:dataset>
+                                                <viz:feeds>
+                                                    <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Active technicians"/>
+                                                    <viz.feeds:FeedItem uid="valueAxis2" type="Measure" values="Utilization rate (%)"/>
+                                                    <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Period"/>
+                                                </viz:feeds>
+                                            </viz:VizFrame>
+                                            <Text visible="{ui>/trendNote}" class="ssamMuted"
+                                                  text="The Technician filter doesn't apply to this chart (the trend data has no technician breakdown)."/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- 4 Technician engagement -->
+                                <f:Card class="ssamCard">
+                                    <f:layoutData><l:GridData span="XL5 L5 M12 S12"/></f:layoutData>
+                                    <f:header>
+                                        <card:Header title="Technician Engagement" subtitle="Registered technicians by active days in period"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox width="100%" class="ssamCardBody">
+                                            <HBox alignItems="Center" wrap="Wrap">
+                                                <viz:VizFrame id="engagementChart" vizType="donut" width="230px" height="230px"
+                                                              uiConfig="{applicationSet:'fiori'}">
+                                                    <viz:dataset>
+                                                        <viz.data:FlattenedDataset data="{ui>/bands}">
+                                                            <viz.data:dimensions>
+                                                                <viz.data:DimensionDefinition name="Band" value="{ui>band}"/>
+                                                            </viz.data:dimensions>
+                                                            <viz.data:measures>
+                                                                <viz.data:MeasureDefinition name="Technicians" value="{ui>count}"/>
+                                                            </viz.data:measures>
+                                                        </viz.data:FlattenedDataset>
+                                                    </viz:dataset>
+                                                    <viz:feeds>
+                                                        <viz.feeds:FeedItem uid="size" type="Measure" values="Technicians"/>
+                                                        <viz.feeds:FeedItem uid="color" type="Dimension" values="Band"/>
+                                                    </viz:feeds>
+                                                </viz:VizFrame>
+                                                <VBox class="ssamLegend">
+                                                    <Text text="{ui>/totalRegisteredText}" class="ssamStrong"/>
+                                                    <List items="{ui>/bands}" showSeparators="None" backgroundDesign="Transparent">
+                                                        <CustomListItem>
+                                                            <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" class="ssamLegendRow">
+                                                                <HBox alignItems="Center">
+                                                                    <core:Icon src="sap-icon://color-fill" color="{ui>color}" size="0.75rem" class="sapUiTinyMarginEnd"/>
+                                                                    <VBox>
+                                                                        <Text text="{ui>band}" class="ssamStrong"/>
+                                                                        <Text text="{ui>range}" class="ssamMuted"/>
+                                                                    </VBox>
+                                                                </HBox>
+                                                                <Text text="{ui>count}" class="ssamStrong"/>
+                                                            </HBox>
+                                                        </CustomListItem>
+                                                    </List>
+                                                </VBox>
+                                            </HBox>
+                                            <Text text="{ui>/bandNote}" class="ssamMuted"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- 5 Activity by weekday -->
+                                <f:Card class="ssamCard">
+                                    <f:header>
+                                        <card:Header title="Activity by Weekday" subtitle="{ui>/weekdaySubtitle}"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox width="100%" class="ssamCardBody">
+                                            <viz:VizFrame id="weekdayChart" vizType="column" width="100%" height="280px"
+                                                          uiConfig="{applicationSet:'fiori'}">
+                                                <viz:dataset>
+                                                    <viz.data:FlattenedDataset data="{ui>/weekday}">
+                                                        <viz.data:dimensions>
+                                                            <viz.data:DimensionDefinition name="Weekday" value="{ui>day}"/>
+                                                        </viz.data:dimensions>
+                                                        <viz.data:measures>
+                                                            <viz.data:MeasureDefinition name="Technician-days" value="{ui>days}"/>
+                                                        </viz.data:measures>
+                                                    </viz.data:FlattenedDataset>
+                                                </viz:dataset>
+                                                <viz:feeds>
+                                                    <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Technician-days"/>
+                                                    <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Weekday"/>
+                                                </viz:feeds>
+                                            </viz:VizFrame>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- 6 Adoption funnel -->
+                                <f:Card class="ssamCard">
+                                    <f:header>
+                                        <card:Header title="Adoption Funnel" subtitle="From registration to daily use"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox width="100%" class="ssamCardBody">
+                                            <VBox items="{ui>/funnel}">
+                                                <VBox class="ssamFunnelStep">
+                                                    <HBox justifyContent="SpaceBetween">
+                                                        <Text text="{ui>label}"/>
+                                                        <Text text="{ui>valueText}" class="ssamStrong"/>
+                                                    </HBox>
+                                                    <ProgressIndicator percentValue="{ui>pct}" showValue="false" displayOnly="true"
+                                                                       state="Information" class="ssamFunnelBar"/>
+                                                </VBox>
+                                            </VBox>
+                                            <MessageStrip text="{ui>/neverSyncedMessage}" type="Information" showIcon="true"
+                                                          visible="{= ${ui>/kpi/neverSyncedNum} > 0 }"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- 7 Technician activity table -->
+                                <f:Card class="ssamCard">
+                                    <f:layoutData><l:GridData span="XL12 L12 M12 S12"/></f:layoutData>
+                                    <f:content>
+                                        <VBox width="100%">
+                                            <Table id="techTable" items="{ui>/rows}" growing="true" growingThreshold="20"
+                                                   sticky="ColumnHeaders" noDataText="No technicians match the current filters"
+                                                   backgroundDesign="Transparent">
+                                                <headerToolbar>
+                                                    <OverflowToolbar style="Clear">
+                                                        <Title text="{= 'Technician Activity (' + ${ui>/counts/all} + ')' }" level="H2" titleStyle="H5"/>
+                                                        <ToolbarSpacer/>
+                                                        <SegmentedButton selectedKey="{ui>/tableFilter}" selectionChange=".onTableFilter">
+                                                            <items>
+                                                                <SegmentedButtonItem key="all" text="{= 'All (' + ${ui>/counts/all} + ')' }"/>
+                                                                <SegmentedButtonItem key="inactive" text="{= 'Inactive (' + ${ui>/counts/inactive} + ')' }"/>
+                                                                <SegmentedButtonItem key="never" text="{= 'Never Synced (' + ${ui>/counts/never} + ')' }"/>
+                                                                <SegmentedButtonItem key="active" text="{= 'Active (' + ${ui>/counts/active} + ')' }"/>
+                                                            </items>
+                                                        </SegmentedButton>
+                                                        <SearchField width="14rem" placeholder="Search" value="{ui>/search}" liveChange=".onTableSearch"/>
+                                                        <Button text="Export to Excel" icon="sap-icon://excel-attachment" type="Transparent" press=".onExport"/>
+                                                    </OverflowToolbar>
+                                                </headerToolbar>
+                                                <columns>
+                                                    <Column><Text text="Technician"/></Column>
+                                                    <Column><Text text="Status"/></Column>
+                                                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Engagement"/></Column>
+                                                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Active Days"/></Column>
+                                                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Syncs"/></Column>
+                                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Last Sync"/></Column>
+                                                    <Column hAlign="End"><Text text="Days Since Last Sync"/></Column>
+                                                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Registered On"/></Column>
+                                                </columns>
+                                                <items>
+                                                    <ColumnListItem>
+                                                        <cells>
+                                                            <ObjectIdentifier title="{ui>name}" text="{ui>user}"/>
+                                                            <ObjectStatus text="{ui>status}" state="{ui>statusState}" inverted="true"/>
+                                                            <Text text="{ui>engagement}"/>
+                                                            <Text text="{ui>activeDays}"/>
+                                                            <Text text="{ui>syncs}"/>
+                                                            <Text text="{ui>lastSyncText}"/>
+                                                            <ObjectNumber number="{ui>daysSinceText}" state="{ui>daysSinceState}"/>
+                                                            <Text text="{ui>registeredOnText}"/>
+                                                        </cells>
+                                                    </ColumnListItem>
+                                                </items>
+                                            </Table>
+                                            <Text text="Sorted by days since last sync (never-synced first)" class="ssamMuted ssamFootnote"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                            </l:Grid>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <IconTabFilter key="syncHealth" text="Sync Health">
+                        <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>
+                    </IconTabFilter>
+                    <IconTabFilter key="notifications" text="Notifications">
+                        <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>
+                    </IconTabFilter>
+                    <IconTabFilter key="orderExecution" text="Order Execution">
+                        <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>
+                    </IconTabFilter>
+                    <IconTabFilter key="timeConfirmation" text="Time Confirmation">
+                        <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>
+                    </IconTabFilter>
+                    <IconTabFilter key="checklists" text="Checklists">
+                        <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </content>
+    </Page>
+</mvc:View>

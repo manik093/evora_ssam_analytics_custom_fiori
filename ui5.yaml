@@ -1,0 +1,32 @@
+# Runs the app against your S/4 / ABAP backend.
+# Set the backend url and (in BAS) the destination name before "npm start".
+specVersion: "4.0"
+metadata:
+  name: evora.ssamanalyticstool
+type: application
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: false
+        ui5:
+          path:
+            - /resources
+            - /test-resources
+          url: https://ui5.sap.com
+        backend:
+          - path: /sap
+            url: http://ed4cloud.evorait.net:443
+            destination: ED4_210          # TODO: uncomment if you need a specific client
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
+      configuration:
+        port: 35729
+        path: webapp
+        delay: 300
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        flp:
+          theme: sap_horizon

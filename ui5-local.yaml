@@ -1,0 +1,43 @@
+# Same as ui5.yaml, but uses a locally installed SAPUI5 version (npm run start-local).
+# Set the backend url and (in BAS) the destination name before "npm start".
+specVersion: "4.0"
+metadata:
+  name: evora.ssamanalyticstool
+type: application
+framework:
+  name: SAPUI5
+  version: "1.154.0"   # must exist on ui5.sap.com; lower it if npm start-local fails to download it
+  libraries:
+    - name: sap.m
+    - name: sap.ui.core
+    - name: sap.f
+    - name: sap.fe.core
+    - name: sap.fe.macros
+    - name: sap.fe.templates
+    - name: sap.ui.layout
+    - name: sap.ui.export
+    - name: sap.viz
+    - name: sap.ushell
+    - name: themelib_sap_horizon
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: false
+        backend:
+          - path: /sap
+            url: https://YOUR-BACKEND-HOST:PORT   # TODO: your system URL
+            destination: YOUR_DESTINATION         # TODO: BAS destination name (BTP cockpit > Destinations)
+            # client: "100"                       # TODO: uncomment if you need a specific client
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
+      configuration:
+        port: 35729
+        path: webapp
+        delay: 300
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        flp:
+          theme: sap_horizon

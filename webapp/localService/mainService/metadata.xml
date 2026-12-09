@@ -1,0 +1,1106 @@
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" xmlns="http://docs.oasis-open.org/odata/ns/edm" Version="4.0">
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_COMMUNICATION',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.Communication.v1" Alias="Communication"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_PERSONALDATA',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.PersonalData.v1" Alias="PersonalData"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_ANALYTICS',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.Analytics.v1" Alias="Analytics"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_AGGREGATION',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="Org.OData.Aggregation.V1" Alias="SAP__aggregation"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_CAPABILITIES',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="Org.OData.Capabilities.V1" Alias="SAP__capabilities"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_CODELIST',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.CodeList.v1" Alias="SAP__CodeList"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_COMMON',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="SAP__common"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_CORE',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="Org.OData.Core.V1" Alias="SAP__core"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_HIERARCHY',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.Hierarchy.v1" Alias="SAP__hierarchy"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_HTML5',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.HTML5.v1" Alias="SAP__HTML5"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_MEASURES',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="Org.OData.Measures.V1" Alias="SAP__measures"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_ODM',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.ODM.v1" Alias="SAP__ODM"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_PDF',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.PDF.v1" Alias="SAP__PDF"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_SESSION',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.Session.v1" Alias="SAP__session"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_UI',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="SAP__UI"/>
+</edmx:Reference>
+<edmx:Reference Uri="/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_VALIDATION',Version='0001',SAP__Origin='LOCAL')/$value">
+<edmx:Include Namespace="Org.OData.Validation.V1" Alias="SAP__validation"/>
+</edmx:Reference>
+<edmx:DataServices>
+<Schema Namespace="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001" Alias="SAP__self">
+<Annotation Term="SAP__core.SchemaVersion" String="1.0.0"/>
+<EntityType Name="GranularityVHType">
+<Key>
+<PropertyRef Name="Granularity"/>
+</Key>
+<Property Name="Granularity" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="GranularityText" Type="Edm.String" Nullable="false" MaxLength="10"/>
+</EntityType>
+<EntityType Name="UtilizationTrendType">
+<Key>
+<PropertyRef Name="Granularity"/>
+<PropertyRef Name="PeriodKey"/>
+<PropertyRef Name="MobileApplication"/>
+</Key>
+<Property Name="Granularity" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="PeriodKey" Type="Edm.String" Nullable="false" MaxLength="8"/>
+<Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="GranularityText" Type="Edm.String" Nullable="false" MaxLength="10"/>
+<Property Name="PeriodLabel" Type="Edm.String" Nullable="false" MaxLength="10"/>
+<Property Name="PeriodStartDate" Type="Edm.Date"/>
+<Property Name="PeriodEndDate" Type="Edm.Date"/>
+<Property Name="RegisteredTechnicians" Type="Edm.Int32" Nullable="false"/>
+<Property Name="NewlyRegisteredTechnicians" Type="Edm.Byte" Nullable="false"/>
+<Property Name="ActiveTechnicians" Type="Edm.Int64" Nullable="false"/>
+<Property Name="NumberOfSessions" Type="Edm.Int64" Nullable="false"/>
+<Property Name="UtilizationRatePct" Type="Edm.Decimal" Nullable="false" Precision="5" Scale="1"/>
+</EntityType>
+<EntityType Name="TechnicianType">
+<Key>
+<PropertyRef Name="MobileUserInternal"/>
+</Key>
+<Property Name="MobileUserInternal" Type="Edm.Guid" Nullable="false"/>
+<Property Name="MobileUser" Type="Edm.String" Nullable="false" MaxLength="12"/>
+<Property Name="TechnicianName" Type="Edm.String" Nullable="false" MaxLength="80"/>
+<Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="RegisteredOnDate" Type="Edm.Date"/>
+<Property Name="FirstSyncDate" Type="Edm.Date"/>
+<Property Name="LastSyncDate" Type="Edm.Date"/>
+<Property Name="DaysSinceLastSync" Type="Edm.Int32" Nullable="false"/>
+<Property Name="HasNeverSynced" Type="Edm.Boolean" Nullable="false"/>
+<Property Name="RegisteredTechnicians" Type="Edm.Int32" Nullable="false"/>
+<Property Name="NeverSyncedTechnicians" Type="Edm.Int32" Nullable="false"/>
+<Property Name="TotalActiveDays" Type="Edm.Int64" Nullable="false"/>
+<Property Name="TotalNumberOfSessions" Type="Edm.Int64" Nullable="false"/>
+</EntityType>
+<EntityType Name="MobileApplicationVHType">
+<Key>
+<PropertyRef Name="MobileApplication"/>
+</Key>
+<Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
+</EntityType>
+<EntityType Name="TechnicianActivityDayType">
+<Key>
+<PropertyRef Name="MobileUserInternal"/>
+<PropertyRef Name="ActivityDate"/>
+</Key>
+<Property Name="MobileUserInternal" Type="Edm.Guid" Nullable="false"/>
+<Property Name="ActivityDate" Type="Edm.Date" Nullable="false"/>
+<Property Name="MobileUser" Type="Edm.String" Nullable="false" MaxLength="12"/>
+<Property Name="TechnicianName" Type="Edm.String" Nullable="false" MaxLength="80"/>
+<Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="CalendarYearWeek" Type="Edm.String" Nullable="false" MaxLength="6"/>
+<Property Name="CalendarYearMonth" Type="Edm.String" Nullable="false" MaxLength="6"/>
+<Property Name="CalendarYearQuarter" Type="Edm.String" Nullable="false" MaxLength="5"/>
+<Property Name="CalendarYear" Type="Edm.String" Nullable="false" MaxLength="4"/>
+<Property Name="WeekDay" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="WeekDayName" Type="Edm.String" Nullable="false" MaxLength="60"/>
+<Property Name="NumberOfSessions" Type="Edm.Int32" Nullable="false"/>
+<Property Name="TechnicianDays" Type="Edm.Int32" Nullable="false"/>
+<Property Name="ActiveTechnicians" Type="Edm.Int32" Nullable="false"/>
+<Property Name="LastActivityDate" Type="Edm.Date"/>
+</EntityType>
+<EntityContainer Name="Container">
+<EntitySet Name="GranularityVH" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.GranularityVHType"/>
+<EntitySet Name="MobileApplicationVH" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.MobileApplicationVHType"/>
+<EntitySet Name="Technician" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.TechnicianType"/>
+<EntitySet Name="TechnicianActivityDay" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.TechnicianActivityDayType"/>
+<EntitySet Name="UtilizationTrend" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.UtilizationTrendType"/>
+</EntityContainer>
+<Annotations Target="SAP__self.GranularityVHType/Granularity">
+<Annotation Term="SAP__common.Label" String="Granularity"/>
+<Annotation Term="SAP__common.Text" Path="GranularityText"/>
+</Annotations>
+<Annotations Target="SAP__self.GranularityVHType/GranularityText">
+<Annotation Term="SAP__common.Label" String="Granularity"/>
+</Annotations>
+<Annotations Target="SAP__self.GranularityVHType">
+<Annotation Term="SAP__common.Label" String="SSAM Analytics Granularity"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/GranularityVH">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/Granularity">
+<Annotation Term="SAP__common.Label" String="Granularity"/>
+<Annotation Term="SAP__common.Text" Path="GranularityText"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_granularityvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_utilizationtrend.granularity'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.FilterDefaultValue" String="D"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/PeriodKey">
+<Annotation Term="SAP__common.Label" String="Period"/>
+<Annotation Term="SAP__common.Text" Path="PeriodLabel"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/MobileApplication">
+<Annotation Term="SAP__common.Label" String="Mobile Application"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_utilizationtrend.mobileapplication'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.Heading" String="Mobile Application"/>
+<Annotation Term="SAP__common.QuickInfo" String="Mobile Application Name"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/GranularityText">
+<Annotation Term="SAP__common.Label" String="Granularity"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/PeriodLabel">
+<Annotation Term="SAP__common.Label" String="Period"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/PeriodStartDate">
+<Annotation Term="SAP__common.Label" String="Period Start"/>
+<Annotation Term="SAP__common.QuickInfo" String="Calendar Date"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/PeriodEndDate">
+<Annotation Term="SAP__common.Label" String="Period End"/>
+<Annotation Term="SAP__common.QuickInfo" String="Calendar Date"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/RegisteredTechnicians">
+<Annotation Term="SAP__common.Label" String="Registered Technicians"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/NewlyRegisteredTechnicians">
+<Annotation Term="SAP__common.Label" String="Newly Registered Technicians"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/ActiveTechnicians">
+<Annotation Term="SAP__common.Label" String="Active Technicians"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/NumberOfSessions">
+<Annotation Term="SAP__common.Label" String="Number of Sessions"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType/UtilizationRatePct">
+<Annotation Term="SAP__common.Label" String="Utilization Rate (%)"/>
+</Annotations>
+<Annotations Target="SAP__self.UtilizationTrendType">
+<Annotation Term="SAP__common.Label" String="Technician Utilization Trend"/>
+<Annotation Term="SAP__aggregation.ApplySupported">
+<Record>
+<PropertyValue Property="Transformations">
+<Collection>
+<String>aggregate</String>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="ActiveVsRegistered">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Active vs. Registered Technicians"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Column"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>PeriodLabel</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="PeriodLabel"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>RegisteredTechnicians</PropertyPath>
+<PropertyPath>ActiveTechnicians</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="RegisteredTechnicians"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="ActiveTechnicians"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="UtilizationRate">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Utilization Rate"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Line"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>PeriodLabel</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="PeriodLabel"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>UtilizationRatePct</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="UtilizationRatePct"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="UtilizationTrend">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Utilization Trend"/>
+<PropertyValue Property="Description" String="Active technicians (columns) and utilization rate (line) per period"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/CombinationDual"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>PeriodLabel</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="PeriodLabel"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>UtilizationRatePct</PropertyPath>
+<PropertyPath>ActiveTechnicians</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="UtilizationRatePct"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis2"/>
+</Record>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="ActiveTechnicians"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="ActiveTechnicians">
+<Record>
+<PropertyValue Property="Value" Path="ActiveTechnicians"/>
+<PropertyValue Property="Title" String="Active Technicians"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="NewlyRegisteredTechnicians">
+<Record>
+<PropertyValue Property="Value" Path="NewlyRegisteredTechnicians"/>
+<PropertyValue Property="Title" String="Newly Registered"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="RegisteredTechnicians">
+<Record>
+<PropertyValue Property="Value" Path="RegisteredTechnicians"/>
+<PropertyValue Property="Title" String="Registered Technicians"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="UtilizationRatePct">
+<Record>
+<PropertyValue Property="Value" Path="UtilizationRatePct"/>
+<PropertyValue Property="Title" String="Utilization Rate (%)"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.HeaderInfo">
+<Record>
+<PropertyValue Property="TypeName" String="Utilization Period"/>
+<PropertyValue Property="TypeNamePlural" String="Utilization Periods"/>
+<PropertyValue Property="Title">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodLabel"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.LineItem">
+<Collection>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="Granularity"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodLabel"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileApplication"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodStartDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodEndDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="RegisteredTechnicians"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="NewlyRegisteredTechnicians"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="ActiveTechnicians"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="NumberOfSessions"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="UtilizationRatePct"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__UI.PresentationVariant">
+<Record>
+<PropertyValue Property="SortOrder">
+<Collection>
+<Record Type="SAP__common.SortOrderType">
+<PropertyValue Property="Property" PropertyPath="PeriodLabel"/>
+<PropertyValue Property="Descending" Bool="false"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Visualizations">
+<Collection>
+<AnnotationPath>@SAP__UI.LineItem</AnnotationPath>
+<AnnotationPath>@SAP__UI.Chart#UtilizationTrend</AnnotationPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.SelectionFields">
+<Collection>
+<PropertyPath>Granularity</PropertyPath>
+<PropertyPath>MobileApplication</PropertyPath>
+<PropertyPath>PeriodStartDate</PropertyPath>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="RegisteredTechnicians" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="NewlyRegisteredTechnicians" String="Edm.Byte"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="ActiveTechnicians" String="Edm.Int64"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="NumberOfSessions" String="Edm.Int64"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="UtilizationRatePct" String="Edm.Decimal"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/UtilizationTrend">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.FilterRestrictions">
+<Record>
+<PropertyValue Property="Filterable" Bool="true"/>
+<PropertyValue Property="FilterExpressionRestrictions">
+<Collection>
+<Record>
+<PropertyValue Property="Property" PropertyPath="Granularity"/>
+<PropertyValue Property="AllowedExpressions" String="SingleValue"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="RequiredProperties">
+<Collection>
+<PropertyPath>Granularity</PropertyPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/MobileUserInternal">
+<Annotation Term="SAP__common.Label" String="Technician (Internal)"/>
+<Annotation Term="SAP__common.Text" Path="TechnicianName"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="User GUID"/>
+<Annotation Term="SAP__common.QuickInfo" String="User GUID"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/MobileUser">
+<Annotation Term="SAP__common.Label" String="User"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.Heading" String="User Name"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Name"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/TechnicianName">
+<Annotation Term="SAP__common.Label" String="Technician"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Description"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/MobileApplication">
+<Annotation Term="SAP__common.Label" String="Mobile Application"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_technician.mobileapplication'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.Heading" String="Mobile Application"/>
+<Annotation Term="SAP__common.QuickInfo" String="Mobile Application Name"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/RegisteredOnDate">
+<Annotation Term="SAP__common.Label" String="Registered On"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/FirstSyncDate">
+<Annotation Term="SAP__common.Label" String="First Sync"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/LastSyncDate">
+<Annotation Term="SAP__common.Label" String="Last Sync"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/DaysSinceLastSync">
+<Annotation Term="SAP__common.Label" String="Days Since Last Sync"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/HasNeverSynced">
+<Annotation Term="SAP__common.Label" String="Never Synced"/>
+<Annotation Term="SAP__common.Heading" String="Truth Value"/>
+<Annotation Term="SAP__common.QuickInfo" String="Truth Value: True/False"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/RegisteredTechnicians">
+<Annotation Term="SAP__common.Label" String="Registered Technicians"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/NeverSyncedTechnicians">
+<Annotation Term="SAP__common.Label" String="Never-Synced Technicians"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/TotalActiveDays">
+<Annotation Term="SAP__common.Label" String="Active Days (All Time)"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType/TotalNumberOfSessions">
+<Annotation Term="SAP__common.Label" String="Sessions (All Time)"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianType">
+<Annotation Term="SAP__common.Label" String="Registered Technicians"/>
+<Annotation Term="SAP__aggregation.ApplySupported">
+<Record>
+<PropertyValue Property="Transformations">
+<Collection>
+<String>aggregate</String>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="SyncedVsNeverSynced">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Synced at Least Once"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Donut"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>HasNeverSynced</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="HasNeverSynced"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>RegisteredTechnicians</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="RegisteredTechnicians"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="NeverSyncedTechnicians">
+<Record>
+<PropertyValue Property="Value" Path="NeverSyncedTechnicians"/>
+<PropertyValue Property="Title" String="Never Synced"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="RegisteredTechnicians">
+<Record>
+<PropertyValue Property="Value" Path="RegisteredTechnicians"/>
+<PropertyValue Property="Title" String="Registered Technicians"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.HeaderInfo">
+<Record>
+<PropertyValue Property="TypeName" String="Technician"/>
+<PropertyValue Property="TypeNamePlural" String="Technicians"/>
+<PropertyValue Property="Title">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+</Record>
+</PropertyValue>
+<PropertyValue Property="Description">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileUser"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.LineItem">
+<Collection>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileUser"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="HasNeverSynced"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="LastSyncDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="DaysSinceLastSync"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="FirstSyncDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TotalActiveDays"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TotalNumberOfSessions"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="RegisteredOnDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__UI.PresentationVariant">
+<Record>
+<PropertyValue Property="SortOrder">
+<Collection>
+<Record Type="SAP__common.SortOrderType">
+<PropertyValue Property="Property" PropertyPath="DaysSinceLastSync"/>
+<PropertyValue Property="Descending" Bool="true"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Visualizations">
+<Collection>
+<AnnotationPath>@SAP__UI.LineItem</AnnotationPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.SelectionFields">
+<Collection>
+<PropertyPath>MobileApplication</PropertyPath>
+<PropertyPath>MobileUser</PropertyPath>
+<PropertyPath>RegisteredOnDate</PropertyPath>
+<PropertyPath>HasNeverSynced</PropertyPath>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="RegisteredTechnicians" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="NeverSyncedTechnicians" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="TotalActiveDays" String="Edm.Int64"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="TotalNumberOfSessions" String="Edm.Int64"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/Technician">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.MobileApplicationVHType/MobileApplication">
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.Label" String="Mobile Application"/>
+<Annotation Term="SAP__common.QuickInfo" String="Mobile Application Name"/>
+</Annotations>
+<Annotations Target="SAP__self.MobileApplicationVHType">
+<Annotation Term="SAP__common.Label" String="SSAM Mobile Application Versions (Value Help)"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/MobileApplicationVH">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/MobileUserInternal">
+<Annotation Term="SAP__common.Label" String="Technician (Internal)"/>
+<Annotation Term="SAP__common.Text" Path="TechnicianName"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="User GUID"/>
+<Annotation Term="SAP__common.QuickInfo" String="User GUID"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/ActivityDate">
+<Annotation Term="SAP__common.Label" String="Activity Date"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/MobileUser">
+<Annotation Term="SAP__common.Label" String="User"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.Heading" String="User Name"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Name"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/TechnicianName">
+<Annotation Term="SAP__common.Label" String="Technician"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Description"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/MobileApplication">
+<Annotation Term="SAP__common.Label" String="Mobile Application"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_techactivityday.mobileapplication'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.Heading" String="Mobile Application"/>
+<Annotation Term="SAP__common.QuickInfo" String="Mobile Application Name"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/CalendarYearWeek">
+<Annotation Term="SAP__common.Label" String="Year / Week"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Year Week"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/CalendarYearMonth">
+<Annotation Term="SAP__common.Label" String="Year / Month"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Year Month"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/CalendarYearQuarter">
+<Annotation Term="SAP__common.Label" String="Year / Quarter"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Year Quarter"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/CalendarYear">
+<Annotation Term="SAP__common.Label" String="Year"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Calendar Year"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/WeekDay">
+<Annotation Term="SAP__common.Label" String="Weekday"/>
+<Annotation Term="SAP__common.Text" Path="WeekDayName"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__common.QuickInfo" String="Week Day"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/WeekDayName">
+<Annotation Term="SAP__common.Label" String="Weekday"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="Short Description"/>
+<Annotation Term="SAP__common.QuickInfo" String="Short Text for Fixed Values"/>
+<Annotation Term="SAP__common.DocumentationRef" String="urn:sap-com:documentation:key?=type=DE&amp;id=VAL_TEXT"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/NumberOfSessions">
+<Annotation Term="SAP__common.Label" String="Number of Sessions"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/TechnicianDays">
+<Annotation Term="SAP__common.Label" String="Technician-Days"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/ActiveTechnicians">
+<Annotation Term="SAP__common.Label" String="Active Technicians"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType/LastActivityDate">
+<Annotation Term="SAP__common.Label" String="Last Activity Date"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.TechnicianActivityDayType">
+<Annotation Term="SAP__common.Label" String="Technician Activity per Day"/>
+<Annotation Term="SAP__aggregation.ApplySupported">
+<Record>
+<PropertyValue Property="Transformations">
+<Collection>
+<String>aggregate</String>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="SessionsPerDay">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Sessions per Day"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Line"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>ActivityDate</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="ActivityDate"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>NumberOfSessions</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="NumberOfSessions"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="ActiveTechniciansPerDay">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Active Technicians per Day"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Column"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>ActivityDate</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="ActivityDate"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>ActiveTechnicians</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="ActiveTechnicians"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="ActivityByWeekday">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Activity by Weekday"/>
+<PropertyValue Property="Description" String="Technician-days per weekday"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Column"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>WeekDay</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="WeekDay"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>TechnicianDays</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="TechnicianDays"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="ActiveTechnicians">
+<Record>
+<PropertyValue Property="Value" Path="ActiveTechnicians"/>
+<PropertyValue Property="Title" String="Active Technicians"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="TechnicianDays">
+<Record>
+<PropertyValue Property="Value" Path="TechnicianDays"/>
+<PropertyValue Property="Title" String="Technician-Days"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.HeaderInfo">
+<Record>
+<PropertyValue Property="TypeName" String="Technician Activity"/>
+<PropertyValue Property="TypeNamePlural" String="Technician Activities"/>
+<PropertyValue Property="Title">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.LineItem">
+<Collection>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="ActivityDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileUser"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="WeekDay"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="NumberOfSessions"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__UI.PresentationVariant">
+<Record>
+<PropertyValue Property="SortOrder">
+<Collection>
+<Record Type="SAP__common.SortOrderType">
+<PropertyValue Property="Property" PropertyPath="WeekDay"/>
+<PropertyValue Property="Descending" Bool="false"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Visualizations">
+<Collection>
+<AnnotationPath>@SAP__UI.LineItem</AnnotationPath>
+<AnnotationPath>@SAP__UI.Chart#ActivityByWeekday</AnnotationPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.SelectionFields">
+<Collection>
+<PropertyPath>ActivityDate</PropertyPath>
+<PropertyPath>MobileApplication</PropertyPath>
+<PropertyPath>MobileUser</PropertyPath>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="NumberOfSessions" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="TechnicianDays" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="ActiveTechnicians" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="LastActivityDate" String="Edm.Date"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/TechnicianActivityDay">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.Container">
+<Annotation Term="SAP__common.ApplyMultiUnitBehaviorForSortingAndFiltering" Bool="true"/>
+<Annotation Term="SAP__capabilities.FilterFunctions">
+<Collection>
+<String>eq</String>
+<String>ne</String>
+<String>gt</String>
+<String>ge</String>
+<String>lt</String>
+<String>le</String>
+<String>and</String>
+<String>or</String>
+<String>contains</String>
+<String>startswith</String>
+<String>endswith</String>
+<String>any</String>
+<String>all</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__capabilities.SupportedFormats">
+<Collection>
+<String>application/json</String>
+<String>application/pdf</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__PDF.Features">
+<Record>
+<PropertyValue Property="DocumentDescriptionReference" String="../../../../default/iwbep/common/0001/$metadata"/>
+<PropertyValue Property="DocumentDescriptionCollection" String="MyDocumentDescriptions"/>
+<PropertyValue Property="ArchiveFormat" Bool="true"/>
+<PropertyValue Property="Border" Bool="true"/>
+<PropertyValue Property="CoverPage" Bool="true"/>
+<PropertyValue Property="FitToPage" Bool="true"/>
+<PropertyValue Property="FontName" Bool="true"/>
+<PropertyValue Property="FontSize" Bool="true"/>
+<PropertyValue Property="HeaderFooter" Bool="true"/>
+<PropertyValue Property="IANATimezoneFormat" Bool="true"/>
+<PropertyValue Property="Margin" Bool="true"/>
+<PropertyValue Property="Padding" Bool="true"/>
+<PropertyValue Property="ResultSizeDefault" Int="20000"/>
+<PropertyValue Property="ResultSizeMaximum" Int="20000"/>
+<PropertyValue Property="Signature" Bool="true"/>
+<PropertyValue Property="TextDirectionLayout" Bool="true"/>
+<PropertyValue Property="Treeview" Bool="true"/>
+<PropertyValue Property="UploadToFileShare" Bool="true"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.KeyAsSegmentSupported"/>
+<Annotation Term="SAP__capabilities.AsynchronousRequestsSupported"/>
+</Annotations>
+</Schema>
+</edmx:DataServices>
+</edmx:Edmx>
