@@ -88,7 +88,6 @@ sap.ui.define([
                 search: "",
                 counts: { all: 0, inactive: 0, never: 0, active: 0 }
             });
-            console.log(this._ui.getData())
             this._ui.setSizeLimit(10000);
             this.getView().setModel(this._ui, "ui");
             this._setupCharts();
@@ -407,9 +406,9 @@ sap.ui.define([
             this._ui.setProperty("/technicians", technicians);
             this._ui.setProperty("/counts", {
                 all: technicians.length,
-                inactive: technicians.filter(function (t) { return t.activeDays === 0; }).length,
+                inactive: technicians.filter(function (t) { return t.statusKey === "inactive"; }).length,
                 never: technicians.filter(function (t) { return t.statusKey === "never"; }).length,
-                active: technicians.filter(function (t) { return t.activeDays > 0; }).length
+                active: technicians.filter(function (t) { return t.statusKey === "active"; }).length
             });
             this._applyTableFilter();
         },
@@ -471,7 +470,7 @@ sap.ui.define([
         },
 
         // ---------- table ----------
-        onTableFilter: function () {
+        onTableFilter: function (oEvent) {
             this._applyTableFilter();
         },
 
@@ -479,21 +478,20 @@ sap.ui.define([
             this._applyTableFilter();
         },
 
-        _applyTableFilter: function () {
-            var sKey = this._ui.getProperty("/tableFilter");
-            var sQuery = (this._ui.getProperty("/search") || "").toLowerCase();
-            var rows = this._ui.getProperty("/technicians").filter(function (t) {
-                if (sKey === "inactive" && t.activeDays !== 0) { return false; }
-                if (sKey === "never" && t.statusKey !== "never") { return false; }
-                if (sKey === "active" && t.activeDays === 0) { return false; }
-                if (sQuery) {
-                    return (t.name || "").toLowerCase().indexOf(sQuery) > -1 ||
-                        (t.user || "").toLowerCase().indexOf(sQuery) > -1;
-                }
-                return true;
-            });
-            this._ui.setProperty("/rows", rows);
-        },
+       _applyTableFilter: function () {
+        var sKey = this._ui.getProperty("/tableFilter");
+        var sQuery = (this._ui.getProperty("/search") || "").toLowerCase();
+        var rows = this._ui.getProperty("/technicians").filter(function (t) {
+            // "all" shows everything; the others match the row's status exactly
+            if (sKey !== "all" && t.statusKey !== sKey) { return false; }
+            if (sQuery) {
+                return (t.name || "").toLowerCase().indexOf(sQuery) > -1 ||
+                    (t.user || "").toLowerCase().indexOf(sQuery) > -1;
+            }
+            return true;
+        });
+        this._ui.setProperty("/rows", rows);
+},
 
         onExport: function () {
             var aRows = this._ui.getProperty("/rows");
