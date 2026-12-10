@@ -156,7 +156,7 @@
                                     <f:content>
                                         <VBox width="100%" class="ssamCardBody">
                                             <HBox alignItems="Center" wrap="Wrap">
-                                                <viz:VizFrame id="engagementChart" vizType="donut" width="230px" height="230px"
+                                                <viz:VizFrame id="engagementChart" vizType="donut" width="320px" height="320px"
                                                               uiConfig="{applicationSet:'fiori'}">
                                                     <viz:dataset>
                                                         <viz.data:FlattenedDataset data="{ui>/bands}">
