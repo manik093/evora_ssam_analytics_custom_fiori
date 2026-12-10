@@ -45,5 +45,6 @@
 
 .ssamFootnote { padding: 0.5rem 1rem 1rem; }
 
-.ssamCard.sapFCard { height: 29rem; }
-
+.ssamCardBody .sapMSegBBtn {
+    min-width: 6.5rem;
+}

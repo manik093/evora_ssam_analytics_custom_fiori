@@ -55,10 +55,12 @@ sap.ui.define([
             if (PageController.prototype.onInit) {
                 PageController.prototype.onInit.apply(this, arguments);
             }
+
             var today = startOfDay(new Date());
             this._ui = new JSONModel({
                 busy: false,
                 asOf: "",
+                currentDate:today,
                 filter: {
                     from: new Date(today.getFullYear(), today.getMonth(), 1),
                     to: today,
@@ -86,9 +88,15 @@ sap.ui.define([
                 search: "",
                 counts: { all: 0, inactive: 0, never: 0, active: 0 }
             });
+            console.log(this._ui.getData())
             this._ui.setSizeLimit(10000);
             this.getView().setModel(this._ui, "ui");
             this._setupCharts();
+            this.byId("fPeriod").setMaxDate(today);
+            
+        },
+        _onRouteMatched:function(){
+
         },
 
         onBeforeRendering: function () {
@@ -320,6 +328,7 @@ sap.ui.define([
 
             var today = r.today;
             var staleDays = cfg.staleSyncDays;
+            console.log(res[5]);
             var technicians = res[5].map(function (t) {
                 var a = actMap[t.MobileUserInternal] || { days: 0, sessions: 0 };
                 var band = bandOf(a.days);
@@ -333,7 +342,7 @@ sap.ui.define([
                     user: t.MobileUser,
                     app: t.MobileApplication,
                     status: never ? "Never Synced" : (a.days > 0 ? "Active" : "Inactive"),
-                    statusState: never || a.days === 0 ? "Error" : "Success",
+                    statusState: never ? "Error" : (a.days > 0 ? "Success" : "Warning"),
                     statusKey: never ? "never" : (a.days > 0 ? "active" : "inactive"),
                     engagement: band,
                     activeDays: a.days,

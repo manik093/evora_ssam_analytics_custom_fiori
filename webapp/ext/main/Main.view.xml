@@ -37,7 +37,7 @@
                             <HBox wrap="Wrap" alignItems="End" class="ssamPanel ssamFilterBar">
                                 <VBox class="ssamFilter">
                                     <Label text="Period" labelFor="fPeriod"/>
-                                    <DateRangeSelection id="fPeriod" width="16rem" displayFormat="dd MMM yyyy"
+                                    <DateRangeSelection id="fPeriod" width="16rem" displayFormat="dd MMM yyyy"  
                                                         dateValue="{ui>/filter/from}" secondDateValue="{ui>/filter/to}"/>
                                 </VBox>
                                 <VBox class="ssamFilter">
