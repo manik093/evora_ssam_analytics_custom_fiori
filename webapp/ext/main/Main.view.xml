@@ -238,7 +238,7 @@
                                                         <Text text="{ui>valueText}" class="ssamStrong"/>
                                                     </HBox>
                                                     <ProgressIndicator percentValue="{ui>pct}" showValue="false" displayOnly="true"
-                                                                       state="Information" class="ssamFunnelBar"/>
+                                                                       state="Information" class="ssamFunnelBar" height="30px"/>
                                                 </VBox>
                                             </VBox>
                                             <MessageStrip text="{ui>/neverSyncedMessage}" type="Information" showIcon="true"
