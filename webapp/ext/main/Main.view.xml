@@ -257,7 +257,7 @@
                                                    backgroundDesign="Transparent">
                                                 <headerToolbar>
                                                     <OverflowToolbar style="Clear">
-                                                        <Title text="{= 'Technician Activity (' + ${ui>/counts/all} + ')' }" level="H2" titleStyle="H5"/>
+                                                        <Title text="{= 'Technician Activity (' + ${ui>/rowCount} + ')' }" level="H2" titleStyle="H5"/>
                                                         <ToolbarSpacer/>
                                                         <SegmentedButton selectedKey="{ui>/tableFilter}" selectionChange=".onTableFilter">
                                                             <items>

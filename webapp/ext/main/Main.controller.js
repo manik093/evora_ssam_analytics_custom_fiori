@@ -86,7 +86,8 @@ sap.ui.define([
                 rows: [],
                 tableFilter: "all",
                 search: "",
-                counts: { all: 0, inactive: 0, never: 0, active: 0 }
+                counts: { all: 0, inactive: 0, never: 0, active: 0 },
+                rowCount: 0
             });
             this._ui.setSizeLimit(10000);
             this.getView().setModel(this._ui, "ui");
@@ -491,6 +492,7 @@ sap.ui.define([
             return true;
         });
         this._ui.setProperty("/rows", rows);
+        this._ui.setProperty("/rowCount", rows.length);
 },
 
         onExport: function () {
