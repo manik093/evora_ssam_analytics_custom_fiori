@@ -70,6 +70,7 @@
         "sap.f": {},
         "sap.viz": {},
         "sap.ui.layout": {},
+        "sap.uxap": {},
         "sap.ui.export": {
           "lazy": true
         }
