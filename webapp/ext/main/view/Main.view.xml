@@ -16,7 +16,7 @@
                     <Text text="How technicians use SAP Service and Asset Manager" class="ssamMuted"/>
                 </VBox>
                 <HBox alignItems="Center">
-                    <Button id="helpButton" icon="sap-icon://information" type="Transparent" tooltip="Info" press=".onHelpPress"/>
+                    <Button id="helpButton" icon="sap-icon://hint" type="Transparent" tooltip="Info" press=".onHelpPress"/>
                 </HBox>
             </HBox>
 
