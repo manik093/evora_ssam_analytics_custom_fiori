@@ -8,7 +8,7 @@ sap.ui.define([
 ], function (Controller, Component, JSONModel, DateFormat, MessageBox, MessageToast) {
     "use strict";
 
-    // ---------- helpers ----------
+    /* ---------- helpers ---------- */
     var DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     var GRANULARITY_ORDER = { D: 1, W: 2, M: 3, Q: 4 };
     var BAND_COLORS = ["#36A41D", "#1873B4", "#E9A23B", "#D20A0A"];
@@ -51,7 +51,11 @@ sap.ui.define([
 
     return Controller.extend("evora.ssamanalyticstool.ext.main.blocks.TechnicalUtilization", {
 
-        // ---------- lifecycle ----------
+        /* ---------- lifecycle ---------- */
+        /*
+         * Creates the view-local "ui" JSON model (filters, KPIs, chart and table data) and attaches it to the view.
+         * Also applies the chart settings and limits the period picker so no future date can be selected.
+         */
         onInit: function () {
             var today = startOfDay(new Date());
             this._ui = new JSONModel({
@@ -91,6 +95,10 @@ sap.ui.define([
             this._setupCharts();
             this.byId("fPeriod").setMaxDate(today);
         },
+        /*
+         * Runs once before the first rendering and starts the initial load.
+         * It first loads the value helps (apps, granularities, technicians) and then all analytics data.
+         */
         onBeforeRendering: function () {
             if (this._started) { return; }
             this._started = true;
@@ -99,7 +107,11 @@ sap.ui.define([
                 .catch(this._showError.bind(this));
         },
 
-        // ---------- configuration ----------
+        /* ---------- configuration ---------- */
+        /*
+         * Reads the technicianUtilization settings from the manifest (target %, engagement band ratios, stale sync days).
+         * Falls back to built-in defaults if the manifest entry or the app component is not available.
+         */
         _getConfig: function () {
             var oDefault = {
                 utilizationTargetPct: 85,
@@ -113,16 +125,27 @@ sap.ui.define([
             }
         },
 
-        // PageController.getAppComponent() is not available in a plain block controller
+        /*
+         * Returns the app component that owns this block view.
+         * Needed because a plain controller has no getAppComponent() like the FPM PageController has.
+         */
         _getAppComponent: function () {
             return Component.getOwnerComponentFor(this.getView());
         },
 
+        /*
+         * Returns the OData V4 "analytics" model, first from the view and otherwise from the app component.
+         * All aggregated ($apply) and list requests of this block run on this model.
+         */
         _getModel: function () {
             return this.getView().getModel("analytics") || this._getAppComponent().getModel("analytics");
         },
 
-        // ---------- OData helpers ($apply queries run on the "analytics" model) ----------
+        /* ---------- OData helpers ($apply queries run on the "analytics" model) ---------- */
+        /*
+         * Runs an aggregation query ($apply) on the given entity set of the analytics model.
+         * Returns a promise with the plain result rows and destroys the temporary list binding afterwards.
+         */
         _apply: function (sPath, sApply) {
             var oBinding = this._getModel().bindList(sPath, undefined, undefined, undefined, { $apply: sApply });
             return oBinding.requestContexts(0, 10000).then(function (aCtx) {
@@ -132,6 +155,10 @@ sap.ui.define([
             });
         },
 
+        /*
+         * Reads a plain list from an entity set with $select and an optional $filter.
+         * Returns a promise with the plain result rows and destroys the temporary list binding afterwards.
+         */
         _list: function (sPath, sSelect, sFilter) {
             var mParams = { $select: sSelect };
             if (sFilter) { mParams.$filter = sFilter; }
@@ -143,12 +170,20 @@ sap.ui.define([
             });
         },
 
+        /*
+         * Common error handler for failed requests: stops the busy indicator of the block.
+         * Shows the error message in a MessageBox.
+         */
         _showError: function (oError) {
             this._ui.setProperty("/busy", false);
             MessageBox.error((oError && oError.message) || String(oError));
         },
 
-        // ---------- value helps ----------
+        /* ---------- value helps ---------- */
+        /*
+         * Loads the data for the filter controls: mobile applications, granularities and technicians.
+         * Granularities are sorted from day to quarter and technicians alphabetically by name before they are set in the ui model.
+         */
         _loadValueHelps: function () {
             var that = this;
             return Promise.all([
@@ -166,7 +201,11 @@ sap.ui.define([
             });
         },
 
-        // ---------- periods ----------
+        /* ---------- periods ---------- */
+        /*
+         * Builds the active date range from the filter: start, end (never later than today) and today.
+         * Also includes the comparison period calculated by _previousRange.
+         */
         _range: function () {
             var f = this._ui.getProperty("/filter");
             var today = startOfDay(new Date());
@@ -175,6 +214,10 @@ sap.ui.define([
             return { from: from, to: to, today: today, prev: this._previousRange(from, to, f.compare) };
         },
 
+        /*
+         * Calculates the comparison period for the selected mode: none, same period last year or previous period.
+         * For a month-to-date range it compares with the same days of the previous month, otherwise with an equally long period before it.
+         */
         _previousRange: function (from, to, sMode) {
             if (sMode === "none") { return null; }
             if (sMode === "lastYear") {
@@ -183,7 +226,7 @@ sap.ui.define([
                 b.setFullYear(b.getFullYear() - 1);
                 return { from: a, to: b };
             }
-            // Month-to-date: compare with the same days of the previous month
+            /* Month-to-date: compare with the same days of the previous month */
             if (from.getDate() === 1 && from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
                 var pFrom = new Date(from.getFullYear(), from.getMonth() - 1, 1);
                 var pEnd = new Date(from.getFullYear(), from.getMonth(), 0);
@@ -194,11 +237,19 @@ sap.ui.define([
             return { from: addDays(pTo, -len), to: pTo };
         },
 
+        /*
+         * Returns the short text used in the KPI deltas ("vs. previous period" or "vs. same period last year").
+         * The text depends on the selected Compare With option.
+         */
         _compareLabel: function () {
             return this._ui.getProperty("/filter/compare") === "lastYear" ? "vs. same period last year" : "vs. previous period";
         },
 
-        // ---------- main load ----------
+        /* ---------- main load ---------- */
+        /*
+         * Handler of the Go button: checks that a period is selected, otherwise shows a message toast.
+         * If the period is valid, all data is reloaded with the current filters.
+         */
         onGo: function () {
             var f = this._ui.getProperty("/filter");
             if (!f.from || !f.to) {
@@ -208,6 +259,10 @@ sap.ui.define([
             this._loadAll();
         },
 
+        /*
+         * Builds the filters from the UI and loads in parallel: KPIs, activity per technician, comparison data, technician list and weekday data.
+         * When all requests are done, the result is processed into the ui model and the busy indicator and as-of text are updated.
+         */
         _loadAll: function () {
             var that = this;
             var f = this._ui.getProperty("/filter");
@@ -223,26 +278,26 @@ sap.ui.define([
             this._loadTrend();
 
             return Promise.all([
-                // 0 registered + never synced (as of today)
+                /* 0 registered + never synced (as of today) */
                 this._apply("/Technician", filterStep(and(sApp, sTech)) +
                     "aggregate(RegisteredTechnicians,NeverSyncedTechnicians)"),
-                // 1 newly registered in period
+                /* 1 newly registered in period */
                 this._apply("/Technician", filterStep(and("RegisteredOnDate ge " + iso(r.from),
                     "RegisteredOnDate le " + iso(r.to), sApp, sTech)) + "aggregate(RegisteredTechnicians)"),
-                // 2 activity per technician in period
+                /* 2 activity per technician in period */
                 this._apply("/TechnicianActivityDay", "filter(" + fActivity(r.from, r.to) + ")/" +
                     "groupby((MobileUserInternal),aggregate(TechnicianDays,NumberOfSessions))"),
-                // 3 activity per technician in comparison period
+                /* 3 activity per technician in comparison period */
                 r.prev ? this._apply("/TechnicianActivityDay", "filter(" + fActivity(r.prev.from, r.prev.to) + ")/" +
                     "groupby((MobileUserInternal),aggregate(TechnicianDays))") : Promise.resolve(null),
-                // 4 registered at end of comparison period
+                /* 4 registered at end of comparison period */
                 r.prev ? this._apply("/Technician", filterStep(and("RegisteredOnDate le " + iso(r.prev.to), sApp, sTech)) +
                     "aggregate(RegisteredTechnicians)") : Promise.resolve(null),
-                // 5 technician list
+                /* 5 technician list */
                 this._list("/Technician",
                     "MobileUserInternal,MobileUser,TechnicianName,MobileApplication,RegisteredOnDate,LastSyncDate,DaysSinceLastSync,HasNeverSynced",
                     and(sApp, sTech)),
-                // 6 activity by weekday, last 4 weeks
+                /* 6 activity by weekday, last 4 weeks */
                 this._apply("/TechnicianActivityDay", "filter(" + fActivity(weekFrom, r.to) + ")/" +
                     "groupby((WeekDay,WeekDayName),aggregate(TechnicianDays))")
             ]).then(function (res) {
@@ -252,6 +307,10 @@ sap.ui.define([
             }).catch(this._showError.bind(this));
         },
 
+        /*
+         * Turns the raw backend results into the data shown in the UI: KPI tiles, engagement bands, funnel, weekday chart and technician table.
+         * Uses the manifest configuration (target %, band ratios, stale days) and the comparison period for the delta texts.
+         */
         _process: function (res, r, weekFrom) {
             var cfg = this._getConfig();
             var target = cfg.utilizationTargetPct;
@@ -263,7 +322,7 @@ sap.ui.define([
             var neverSynced = num(reg.NeverSyncedTechnicians);
             var newly = num(res[1][0] && res[1][0].RegisteredTechnicians);
 
-            // current period activity
+            /* current period activity */
             var actMap = {}, active = 0, daysSum = 0;
             res[2].forEach(function (a) {
                 var d = num(a.TechnicianDays);
@@ -274,7 +333,7 @@ sap.ui.define([
             var avg = active ? daysSum / active : 0;
             var rate = registered ? active / registered * 100 : 0;
 
-            // comparison period
+            /* comparison period */
             var kpi = {
                 registered: int(registered),
                 newlyText: "+" + int(newly) + " newly registered in period",
@@ -312,7 +371,7 @@ sap.ui.define([
             }
             this._ui.setProperty("/kpi", kpi);
 
-            // engagement bands
+            /* engagement bands */
             var highMin = Math.ceil(highRatio * wDays);
             var regMin = Math.max(Math.ceil(regularRatio * wDays), 1);
             var bandOf = function (days) {
@@ -372,7 +431,7 @@ sap.ui.define([
             this._ui.setProperty("/bandNote", "Band limits are set in the app configuration (default " +
                 Math.round(highRatio * 100) + " % / " + Math.round(regularRatio * 100) + " % of working days).");
 
-            // funnel
+            /* funnel */
             var funnelBase = registered || 1;
             var synced = Math.max(registered - neverSynced, 0);
             this._ui.setProperty("/funnel", [
@@ -387,7 +446,7 @@ sap.ui.define([
             this._ui.setProperty("/neverSyncedMessage", int(neverSynced) +
                 " technicians are registered but have never synced – onboarding candidates.");
 
-            // weekday
+            /* weekday */
             var weekday = res[6].map(function (w) {
                 return {
                     order: num(w.WeekDay),
@@ -399,7 +458,7 @@ sap.ui.define([
             this._ui.setProperty("/weekdaySubtitle", "Technician-days per weekday · last 4 weeks (" +
                 oShort.format(weekFrom) + " – " + oShort.format(r.to) + ")");
 
-            // table
+            /* table */
             this._ui.setProperty("/technicians", technicians);
             this._ui.setProperty("/counts", {
                 all: technicians.length,
@@ -410,11 +469,19 @@ sap.ui.define([
             this._applyTableFilter();
         },
 
-        // ---------- utilization trend ----------
+        /* ---------- utilization trend ---------- */
+        /*
+         * Handler of the granularity buttons (day, week, month, quarter) of the trend card.
+         * Only the trend chart is reloaded, the other cards are not affected.
+         */
         onGranularityChange: function () {
             this._loadTrend();
         },
 
+        /*
+         * Loads the utilization trend for the selected granularity and calculates the start of the time window.
+         * Maps the rows to chart data (period label, active technicians, utilization rate in %) and shows a note if a technician filter is set.
+         */
         _loadTrend: function () {
             var that = this;
             var f = this._ui.getProperty("/filter");
@@ -436,8 +503,10 @@ sap.ui.define([
 
             this._ui.setProperty("/trendNote", (f.techs || []).length > 0);
 
-            // PeriodKey is grouped together with PeriodLabel: grouping by the label alone
-            // fails in RAP ("Context element PERIODKEY for element PERIODLABEL not in result").
+            /*
+             * PeriodKey is grouped together with PeriodLabel: grouping by the label alone
+             * fails in RAP ("Context element PERIODKEY for element PERIODLABEL not in result").
+             */
             var sApply = "filter(" + and("Granularity eq " + quote(g), "PeriodEndDate ge " + iso(from),
                 "PeriodStartDate le " + iso(to), anyOf("MobileApplication", f.apps)) + ")/" +
                 "groupby((PeriodKey,PeriodLabel,PeriodStartDate,PeriodEndDate),aggregate(ActiveTechnicians,RegisteredTechnicians))";
@@ -466,20 +535,32 @@ sap.ui.define([
             }).catch(this._showError.bind(this));
         },
 
-        // ---------- table ----------
+        /* ---------- table ---------- */
+        /*
+         * Handler of the status buttons (All, Inactive, Never Synced, Active) above the table.
+         * Re-applies the table filter to the technician rows.
+         */
         onTableFilter: function (oEvent) {
             this._applyTableFilter();
         },
 
+        /*
+         * Handler of the live search field above the table.
+         * Re-applies the table filter so rows are matched by technician name or user.
+         */
         onTableSearch: function () {
             this._applyTableFilter();
         },
 
-       _applyTableFilter: function () {
+        /*
+         * Filters the loaded technicians by the selected status button and the search text (name or user).
+         * Writes the filtered rows and their count to the ui model, which refreshes the table and its title.
+         */
+        _applyTableFilter: function () {
         var sKey = this._ui.getProperty("/tableFilter");
         var sQuery = (this._ui.getProperty("/search") || "").toLowerCase();
         var rows = this._ui.getProperty("/technicians").filter(function (t) {
-            // "all" shows everything; the others match the row's status exactly
+            /* "all" shows everything; the others match the row's status exactly */
             if (sKey !== "all" && t.statusKey !== sKey) { return false; }
             if (sQuery) {
                 return (t.name || "").toLowerCase().indexOf(sQuery) > -1 ||
@@ -491,6 +572,10 @@ sap.ui.define([
         this._ui.setProperty("/rowCount", rows.length);
 },
 
+        /*
+         * Handler of the Export to Excel button: exports the currently shown (filtered) table rows.
+         * Loads the Spreadsheet export library on demand and builds the file Technician_Activity.xlsx.
+         */
         onExport: function () {
             var aRows = this._ui.getProperty("/rows");
             sap.ui.require(["sap/ui/export/Spreadsheet", "sap/ui/export/library"], function (Spreadsheet, exportLibrary) {
@@ -518,7 +603,11 @@ sap.ui.define([
             });
         },
 
-        // ---------- charts ----------
+        /* ---------- charts ---------- */
+        /*
+         * Sets the viz properties of the three charts: trend (combination), engagement (donut) and weekday (column).
+         * Defines colors, legend, axis titles and data labels; called once when the view is initialized.
+         */
         _setupCharts: function () {
             var oAxisCommon = { title: { visible: false } };
 
