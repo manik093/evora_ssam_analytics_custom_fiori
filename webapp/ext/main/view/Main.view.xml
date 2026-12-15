@@ -1,5 +1,5 @@
 <mvc:View
-    controllerName="evora.ssamanalyticstool.ext.main.Main"
+    controllerName="evora.ssamanalyticstool.ext.main.controller.Main"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
@@ -10,11 +10,14 @@
         <content>
 
             <!-- Page header -->
-            <HBox justifyContent="SpaceBetween" alignItems="End" class="ssamHeader">
+            <HBox justifyContent="SpaceBetween" alignItems="Start" class="ssamHeader">
                 <VBox>
                     <Title text="SSAM Analytics" level="H1" titleStyle="H3"/>
                     <Text text="How technicians use SAP Service and Asset Manager" class="ssamMuted"/>
                 </VBox>
+                <HBox alignItems="Center">
+                    <Button id="helpButton" icon="sap-icon://information" type="Transparent" tooltip="Info" press=".onHelpPress"/>
+                </HBox>
             </HBox>
 
             <IconTabBar id="ssamTabs" selectedKey="utilization" expandable="false"

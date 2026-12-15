@@ -17,8 +17,8 @@
 |---|---|
 | `webapp/manifest.json` | App descriptor. `sap.ui5/config/technicianUtilization` holds the 85 % target, engagement band limits and the stale-sync threshold. |
 | `webapp/Component.js` | Fiori elements AppComponent. |
-| `webapp/ext/main/Main.view.xml` | Page layout: tabs, filter bar, KPI tiles, charts, funnel, table. |
-| `webapp/ext/main/Main.controller.js` | Data loading ($apply queries on the `analytics` model) and all calculations. |
+| `webapp/ext/main/view/Main.view.xml` | Page layout: tabs, filter bar, KPI tiles, charts, funnel, table. |
+| `webapp/ext/main/controller/Main.controller.js` | Data loading ($apply queries on the `analytics` model) and all calculations. |
 | `webapp/css/style.css` | Tile and card styling. |
 | `webapp/localService/mainService/metadata.xml` | Copy of the service metadata (used by tooling). |
 
