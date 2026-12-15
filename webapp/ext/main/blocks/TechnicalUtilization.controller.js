@@ -196,8 +196,18 @@ sap.ui.define([
                     return (GRANULARITY_ORDER[a.Granularity] || 9) - (GRANULARITY_ORDER[b.Granularity] || 9);
                 });
                 that._ui.setProperty("/granularities", r[1]);
-                r[2].sort(function (a, b) { return (a.TechnicianName || "").localeCompare(b.TechnicianName || ""); });
-                that._ui.setProperty("/techList", r[2]);
+                // The Technician set has one row per user and application, so MobileUser can repeat.
+                // Duplicate keys break MultiComboBox selection/tokens, so keep one entry per user and
+                // fall back to the user id when no name is available (an empty text renders an empty token).
+                var mSeen = {};
+                var aTechs = r[2].filter(function (t) {
+                    if (!t.MobileUser || mSeen[t.MobileUser]) { return false; }
+                    mSeen[t.MobileUser] = true;
+                    t.TechnicianName = t.TechnicianName || t.MobileUser;
+                    return true;
+                });
+                aTechs.sort(function (a, b) { return a.TechnicianName.localeCompare(b.TechnicianName); });
+                that._ui.setProperty("/techList", aTechs);
             });
         },
 
