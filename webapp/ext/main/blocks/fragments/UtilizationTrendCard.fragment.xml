@@ -1,0 +1,52 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds">
+
+    <f:Card class="ssamCard">
+        <f:layoutData><l:GridData span="XL7 L7 M12 S12"/></f:layoutData>
+        <f:header>
+            <card:Header title="Utilization Trend"
+                         subtitle="Active technicians (columns) and utilization rate (line) per period"/>
+        </f:header>
+        <f:content>
+            <VBox width="100%" class="ssamCardBody">
+                <HBox justifyContent="End">
+                    <SegmentedButton selectedKey="{ui>/granularity}" items="{ui>/granularities}"
+                                     selectionChange=".onGranularityChange">
+                        <items>
+                            <SegmentedButtonItem key="{ui>Granularity}" text="{ui>GranularityText}"/>
+                        </items>
+                    </SegmentedButton>
+                </HBox>
+                <viz:VizFrame id="trendChart" vizType="dual_combination" width="100%" height="320px"
+                              uiConfig="{applicationSet:'fiori'}">
+                    <viz:dataset>
+                        <viz.data:FlattenedDataset data="{ui>/trend}">
+                            <viz.data:dimensions>
+                                <viz.data:DimensionDefinition name="Period" value="{ui>label}"/>
+                            </viz.data:dimensions>
+                            <viz.data:measures>
+                                <viz.data:MeasureDefinition name="Active technicians" value="{ui>active}"/>
+                                <viz.data:MeasureDefinition name="Utilization rate (%)" value="{ui>rate}"/>
+                            </viz.data:measures>
+                        </viz.data:FlattenedDataset>
+                    </viz:dataset>
+                    <viz:feeds>
+                        <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Active technicians"/>
+                        <viz.feeds:FeedItem uid="valueAxis2" type="Measure" values="Utilization rate (%)"/>
+                        <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Period"/>
+                    </viz:feeds>
+                </viz:VizFrame>
+                <Text visible="{ui>/trendNote}" class="ssamMuted"
+                      text="The Technician filter doesn't apply to this chart (the trend data has no technician breakdown)."/>
+            </VBox>
+        </f:content>
+    </f:Card>
+
+</core:FragmentDefinition>

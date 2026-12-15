@@ -1,0 +1,53 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+        <VBox width="100%">
+            <Table id="techTable" items="{ui>/rows}" growing="true" growingThreshold="20"
+                   sticky="ColumnHeaders" noDataText="No technicians match the current filters"
+                   backgroundDesign="Transparent">
+                <headerToolbar>
+                    <OverflowToolbar style="Clear">
+                        <Title text="{= 'Technician Activity (' + ${ui>/rowCount} + ')' }" level="H2" titleStyle="H5"/>
+                        <ToolbarSpacer/>
+                        <SegmentedButton selectedKey="{ui>/tableFilter}" selectionChange=".onTableFilter">
+                            <items>
+                                <SegmentedButtonItem key="all" text="{= 'All (' + ${ui>/counts/all} + ')' }"/>
+                                <SegmentedButtonItem key="inactive" text="{= 'Inactive (' + ${ui>/counts/inactive} + ')' }"/>
+                                <SegmentedButtonItem key="never" text="{= 'Never Synced (' + ${ui>/counts/never} + ')' }"/>
+                                <SegmentedButtonItem key="active" text="{= 'Active (' + ${ui>/counts/active} + ')' }"/>
+                            </items>
+                        </SegmentedButton>
+                        <SearchField width="14rem" placeholder="Search" value="{ui>/search}" liveChange=".onTableSearch"/>
+                        <Button text="Export to Excel" icon="sap-icon://excel-attachment" type="Transparent" press=".onExport"/>
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column><Text text="Technician"/></Column>
+                    <Column><Text text="Status"/></Column>
+                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Engagement"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Active Days"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Syncs"/></Column>
+                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Last Sync"/></Column>
+                    <Column hAlign="End"><Text text="Days Since Last Sync"/></Column>
+                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Registered On"/></Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <ObjectIdentifier title="{ui>name}" text="{ui>user}"/>
+                            <ObjectStatus text="{ui>status}" state="{ui>statusState}" inverted="true"/>
+                            <Text text="{ui>engagement}"/>
+                            <Text text="{ui>activeDays}"/>
+                            <Text text="{ui>syncs}"/>
+                            <Text text="{ui>lastSyncText}"/>
+                            <ObjectNumber number="{ui>daysSinceText}" state="{ui>daysSinceState}"/>
+                            <Text text="{ui>registeredOnText}"/>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+            <Text text="Sorted by days since last sync (never-synced first)" class="ssamMuted ssamFootnote"/>
+        </VBox>
+
+</core:FragmentDefinition>

@@ -1,0 +1,41 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <HBox wrap="Wrap" class="ssamTiles">
+        <VBox class="ssamTile">
+            <Text text="Registered Technicians" class="ssamStrong"/>
+            <Text text="Unlocked, valid role · as of today" class="ssamMuted"/>
+            <Text text="{ui>/kpi/registered}" class="ssamKpi"/>
+            <ObjectStatus text="{ui>/kpi/newlyText}" state="Success"/>
+        </VBox>
+        <VBox class="ssamTile">
+            <Text text="Active Technicians" class="ssamStrong"/>
+            <Text text="At least 1 sync in period" class="ssamMuted"/>
+            <Text text="{ui>/kpi/active}" class="ssamKpi"/>
+            <ObjectStatus text="{ui>/kpi/activeDeltaText}" state="{ui>/kpi/activeDeltaState}"/>
+        </VBox>
+        <VBox class="ssamTile">
+            <Text text="Utilization Rate" class="ssamStrong"/>
+            <Text text="{ui>/kpi/rateSubtitle}" class="ssamMuted"/>
+            <Text text="{ui>/kpi/rateText}" class="ssamKpi"/>
+            <ObjectStatus text="{ui>/kpi/rateDeltaText}" state="{ui>/kpi/rateState}"/>
+        </VBox>
+        <VBox class="ssamTile">
+            <Text text="Inactive Technicians" class="ssamStrong"/>
+            <Text text="Registered, no sync in period" class="ssamMuted"/>
+            <Text text="{ui>/kpi/inactive}" class="ssamKpi"/>
+            <ObjectStatus text="{ui>/kpi/neverSyncedText}" state="Error"/>
+        </VBox>
+        <VBox class="ssamTile">
+            <Text text="Avg. Active Days" class="ssamStrong"/>
+            <Text text="Per active technician" class="ssamMuted"/>
+            <HBox alignItems="Baseline">
+                <Text text="{ui>/kpi/avgDays}" class="ssamKpi"/>
+                <Text text="{ui>/kpi/avgOfText}" class="ssamKpiSuffix"/>
+            </HBox>
+            <ObjectStatus text="{ui>/kpi/avgDeltaText}" state="{ui>/kpi/avgDeltaState}"/>
+        </VBox>
+    </HBox>
+
+</core:FragmentDefinition>

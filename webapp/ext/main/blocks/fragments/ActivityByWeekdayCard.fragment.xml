@@ -1,0 +1,38 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds">
+
+    <f:Card class="ssamCard">
+        <f:header>
+            <card:Header title="Activity by Weekday" subtitle="{ui>/weekdaySubtitle}"/>
+        </f:header>
+        <f:content>
+            <VBox width="100%" class="ssamCardBody">
+                <viz:VizFrame id="weekdayChart" vizType="column" width="100%" height="280px"
+                              uiConfig="{applicationSet:'fiori'}">
+                    <viz:dataset>
+                        <viz.data:FlattenedDataset data="{ui>/weekday}">
+                            <viz.data:dimensions>
+                                <viz.data:DimensionDefinition name="Weekday" value="{ui>day}"/>
+                            </viz.data:dimensions>
+                            <viz.data:measures>
+                                <viz.data:MeasureDefinition name="Technician-days" value="{ui>days}"/>
+                            </viz.data:measures>
+                        </viz.data:FlattenedDataset>
+                    </viz:dataset>
+                    <viz:feeds>
+                        <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Technician-days"/>
+                        <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Weekday"/>
+                    </viz:feeds>
+                </viz:VizFrame>
+            </VBox>
+        </f:content>
+    </f:Card>
+
+</core:FragmentDefinition>

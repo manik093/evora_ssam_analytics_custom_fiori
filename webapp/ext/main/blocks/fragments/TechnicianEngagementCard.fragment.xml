@@ -1,0 +1,59 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds">
+
+    <f:Card class="ssamCard">
+        <f:layoutData><l:GridData span="XL5 L5 M12 S12"/></f:layoutData>
+        <f:header>
+            <card:Header title="Technician Engagement" subtitle="Registered technicians by active days in period"/>
+        </f:header>
+        <f:content>
+            <VBox width="100%" class="ssamCardBody">
+                <HBox alignItems="Center" wrap="Wrap">
+                    <viz:VizFrame id="engagementChart" vizType="donut" width="320px" height="320px"
+                                  uiConfig="{applicationSet:'fiori'}">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset data="{ui>/bands}">
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition name="Band" value="{ui>band}"/>
+                                </viz.data:dimensions>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition name="Technicians" value="{ui>count}"/>
+                                </viz.data:measures>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem uid="size" type="Measure" values="Technicians"/>
+                            <viz.feeds:FeedItem uid="color" type="Dimension" values="Band"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                    <VBox class="ssamLegend">
+                        <Text text="{ui>/totalRegisteredText}" class="ssamStrong"/>
+                        <List items="{ui>/bands}" showSeparators="None" backgroundDesign="Transparent">
+                            <CustomListItem>
+                                <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" class="ssamLegendRow">
+                                    <HBox alignItems="Center">
+                                        <core:Icon src="sap-icon://color-fill" color="{ui>color}" size="0.75rem" class="sapUiTinyMarginEnd"/>
+                                        <VBox>
+                                            <Text text="{ui>band}" class="ssamStrong"/>
+                                            <Text text="{ui>range}" class="ssamMuted"/>
+                                        </VBox>
+                                    </HBox>
+                                    <Text text="{ui>count}" class="ssamStrong"/>
+                                </HBox>
+                            </CustomListItem>
+                        </List>
+                    </VBox>
+                </HBox>
+                <Text text="{ui>/bandNote}" class="ssamMuted"/>
+            </VBox>
+        </f:content>
+    </f:Card>
+
+</core:FragmentDefinition>
