@@ -11,7 +11,7 @@
     <f:Card class="ssamCard">
         <f:layoutData><l:GridData span="XL5 L5 M12 S12"/></f:layoutData>
         <f:header>
-            <card:Header title="Technician Engagement" subtitle="Registered technicians by active days in period"/>
+            <card:Header title="{i18n>xtit.engagementTitle}" subtitle="{i18n>xtit.engagementSubtitle}"/>
         </f:header>
         <f:content>
             <VBox width="100%" class="ssamCardBody">

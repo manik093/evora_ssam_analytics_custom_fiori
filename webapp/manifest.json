@@ -5,9 +5,7 @@
     "type": "application",
     "i18n": {
       "bundleUrl": "i18n/i18n.properties",
-      "supportedLocales": [
-        ""
-      ],
+      "supportedLocales": ["", "de"],
       "fallbackLocale": ""
     },
     "applicationVersion": {
@@ -85,9 +83,7 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "evora.ssamanalyticstool.i18n.i18n",
-          "supportedLocales": [
-            ""
-          ],
+          "supportedLocales": ["", "de"],
           "fallbackLocale": ""
         }
       },
@@ -112,9 +108,7 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "uri": "i18n/i18n.properties",
         "settings": {
-          "supportedLocales": [
-            ""
-          ],
+          "supportedLocales": ["", "de"],
           "fallbackLocale": ""
         }
       }

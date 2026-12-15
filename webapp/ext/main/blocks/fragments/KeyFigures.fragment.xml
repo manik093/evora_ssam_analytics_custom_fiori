@@ -4,32 +4,32 @@
 
     <HBox wrap="Wrap" class="ssamTiles">
         <VBox class="ssamTile">
-            <Text text="Registered Technicians" class="ssamStrong"/>
-            <Text text="Unlocked, valid role · as of today" class="ssamMuted"/>
+            <Text text="{i18n>xtit.kpiRegisteredTitle}" class="ssamStrong"/>
+            <Text text="{i18n>xtit.kpiRegisteredSubtitle}" class="ssamMuted"/>
             <Text text="{ui>/kpi/registered}" class="ssamKpi"/>
             <ObjectStatus text="{ui>/kpi/newlyText}" state="Success"/>
         </VBox>
         <VBox class="ssamTile">
-            <Text text="Active Technicians" class="ssamStrong"/>
-            <Text text="At least 1 sync in period" class="ssamMuted"/>
+            <Text text="{i18n>xtit.kpiActiveTitle}" class="ssamStrong"/>
+            <Text text="{i18n>xtit.kpiActiveSubtitle}" class="ssamMuted"/>
             <Text text="{ui>/kpi/active}" class="ssamKpi"/>
             <ObjectStatus text="{ui>/kpi/activeDeltaText}" state="{ui>/kpi/activeDeltaState}"/>
         </VBox>
         <VBox class="ssamTile">
-            <Text text="Utilization Rate" class="ssamStrong"/>
+            <Text text="{i18n>xtit.kpiUtilizationRateTitle}" class="ssamStrong"/>
             <Text text="{ui>/kpi/rateSubtitle}" class="ssamMuted"/>
             <Text text="{ui>/kpi/rateText}" class="ssamKpi"/>
             <ObjectStatus text="{ui>/kpi/rateDeltaText}" state="{ui>/kpi/rateState}"/>
         </VBox>
         <VBox class="ssamTile">
-            <Text text="Inactive Technicians" class="ssamStrong"/>
-            <Text text="Registered, no sync in period" class="ssamMuted"/>
+            <Text text="{i18n>xtit.kpiInactiveTitle}" class="ssamStrong"/>
+            <Text text="{i18n>xtit.kpiInactiveSubtitle}" class="ssamMuted"/>
             <Text text="{ui>/kpi/inactive}" class="ssamKpi"/>
             <ObjectStatus text="{ui>/kpi/neverSyncedText}" state="Error"/>
         </VBox>
         <VBox class="ssamTile">
-            <Text text="Avg. Active Days" class="ssamStrong"/>
-            <Text text="Per active technician" class="ssamMuted"/>
+            <Text text="{i18n>xtit.kpiAvgActiveDaysTitle}" class="ssamStrong"/>
+            <Text text="{i18n>xtit.kpiAvgActiveDaysSubtitle}" class="ssamMuted"/>
             <HBox alignItems="Baseline">
                 <Text text="{ui>/kpi/avgDays}" class="ssamKpi"/>
                 <Text text="{ui>/kpi/avgOfText}" class="ssamKpiSuffix"/>

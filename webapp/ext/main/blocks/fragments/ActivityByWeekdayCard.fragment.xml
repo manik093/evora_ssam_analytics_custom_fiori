@@ -10,7 +10,7 @@
 
     <f:Card class="ssamCard">
         <f:header>
-            <card:Header title="Activity by Weekday" subtitle="{ui>/weekdaySubtitle}"/>
+            <card:Header title="{i18n>xtit.weekdayTitle}" subtitle="{ui>/weekdaySubtitle}"/>
         </f:header>
         <f:content>
             <VBox width="100%" class="ssamCardBody">

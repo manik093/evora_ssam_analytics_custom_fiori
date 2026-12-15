@@ -10,7 +10,7 @@
 
     <f:Card class="ssamCard">
         <f:header>
-            <card:Header title="Adoption Funnel" subtitle="From registration to daily use"/>
+            <card:Header title="{i18n>xtit.funnelTitle}" subtitle="{i18n>xtit.funnelSubtitle}"/>
         </f:header>
         <f:content>
             <VBox width="100%" class="ssamCardBody">

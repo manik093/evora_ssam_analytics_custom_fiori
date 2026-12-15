@@ -4,33 +4,33 @@
 
         <VBox width="100%">
             <Table id="techTable" items="{ui>/rows}" growing="true" growingThreshold="20"
-                   sticky="ColumnHeaders" noDataText="No technicians match the current filters"
+                   sticky="ColumnHeaders" noDataText="{i18n>xtit.tableNoData}"
                    backgroundDesign="Transparent">
                 <headerToolbar>
                     <OverflowToolbar style="Clear">
-                        <Title text="{= 'Technician Activity (' + ${ui>/rowCount} + ')' }" level="H2" titleStyle="H5"/>
+                        <Title text="{= ${i18n>xtit.tableTitle} + ' (' + ${ui>/rowCount} + ')' }" level="H2" titleStyle="H5"/>
                         <ToolbarSpacer/>
                         <SegmentedButton selectedKey="{ui>/tableFilter}" selectionChange=".onTableFilter">
                             <items>
-                                <SegmentedButtonItem key="all" text="{= 'All (' + ${ui>/counts/all} + ')' }"/>
-                                <SegmentedButtonItem key="inactive" text="{= 'Inactive (' + ${ui>/counts/inactive} + ')' }"/>
-                                <SegmentedButtonItem key="never" text="{= 'Never Synced (' + ${ui>/counts/never} + ')' }"/>
-                                <SegmentedButtonItem key="active" text="{= 'Active (' + ${ui>/counts/active} + ')' }"/>
+                                <SegmentedButtonItem key="all" text="{= ${i18n>xtit.tableFilterAll} + ' (' + ${ui>/counts/all} + ')' }"/>
+                                <SegmentedButtonItem key="inactive" text="{= ${i18n>xtit.tableFilterInactive} + ' (' + ${ui>/counts/inactive} + ')' }"/>
+                                <SegmentedButtonItem key="never" text="{= ${i18n>xtit.tableFilterNeverSynced} + ' (' + ${ui>/counts/never} + ')' }"/>
+                                <SegmentedButtonItem key="active" text="{= ${i18n>xtit.tableFilterActive} + ' (' + ${ui>/counts/active} + ')' }"/>
                             </items>
                         </SegmentedButton>
-                        <SearchField width="14rem" placeholder="Search" value="{ui>/search}" liveChange=".onTableSearch"/>
-                        <Button text="Export to Excel" icon="sap-icon://excel-attachment" type="Transparent" press=".onExport"/>
+                        <SearchField width="14rem" placeholder="{i18n>xtit.tableSearchPlaceholder}" value="{ui>/search}" liveChange=".onTableSearch"/>
+                        <Button text="{i18n>xtit.tableExport}" icon="sap-icon://excel-attachment" type="Transparent" press=".onExport"/>
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
-                    <Column><Text text="Technician"/></Column>
-                    <Column><Text text="Status"/></Column>
-                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Engagement"/></Column>
-                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Active Days"/></Column>
-                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="Syncs"/></Column>
-                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Last Sync"/></Column>
-                    <Column hAlign="End"><Text text="Days Since Last Sync"/></Column>
-                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Registered On"/></Column>
+                    <Column><Text text="{i18n>xtit.tableColTechnician}"/></Column>
+                    <Column><Text text="{i18n>xtit.tableColStatus}"/></Column>
+                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColEngagement}"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColActiveDays}"/></Column>
+                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColSyncs}"/></Column>
+                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>xtit.tableColLastSync}"/></Column>
+                    <Column hAlign="End"><Text text="{i18n>xtit.tableColDaysSinceLastSync}"/></Column>
+                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>xtit.tableColRegisteredOn}"/></Column>
                 </columns>
                 <items>
                     <ColumnListItem>
@@ -47,7 +47,7 @@
                     </ColumnListItem>
                 </items>
             </Table>
-            <Text text="Sorted by days since last sync (never-synced first)" class="ssamMuted ssamFootnote"/>
+            <Text text="{i18n>xtit.tableFootnote}" class="ssamMuted ssamFootnote"/>
         </VBox>
 
 </core:FragmentDefinition>

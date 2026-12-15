@@ -11,8 +11,8 @@
     <f:Card class="ssamCard">
         <f:layoutData><l:GridData span="XL7 L7 M12 S12"/></f:layoutData>
         <f:header>
-            <card:Header title="Utilization Trend"
-                         subtitle="Active technicians (columns) and utilization rate (line) per period"/>
+            <card:Header title="{i18n>xtit.trendTitle}"
+                         subtitle="{i18n>xtit.trendSubtitle}"/>
         </f:header>
         <f:content>
             <VBox width="100%" class="ssamCardBody">
@@ -44,7 +44,7 @@
                     </viz:feeds>
                 </viz:VizFrame>
                 <Text visible="{ui>/trendNote}" class="ssamMuted"
-                      text="The Technician filter doesn't apply to this chart (the trend data has no technician breakdown)."/>
+                      text="{i18n>xtit.trendTechnicianFilterNote}"/>
             </VBox>
         </f:content>
     </f:Card>
