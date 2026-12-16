@@ -2,7 +2,7 @@
     xmlns="sap.m"
     xmlns:core="sap.ui.core">
 
-    <HBox wrap="Wrap" alignItems="Start" class="ssamPanel ssamFilterBar">
+    <HBox id="ssamFilterBar" wrap="Wrap" alignItems="Start" class="ssamPanel ssamFilterBar">
 
         <!-- 1 Period Type -->
         <VBox class="ssamFilter">

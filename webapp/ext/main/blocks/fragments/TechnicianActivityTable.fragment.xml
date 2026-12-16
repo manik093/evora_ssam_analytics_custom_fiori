@@ -1,6 +1,7 @@
 <core:FragmentDefinition
     xmlns="sap.m"
-    xmlns:core="sap.ui.core">
+    xmlns:core="sap.ui.core"
+    xmlns:svm="sap.ui.comp.smartvariants">
 
         <VBox width="100%">
             <Table id="techTable" items="{ui>/rows}" growing="true" growingThreshold="20"
@@ -8,6 +9,8 @@
                    backgroundDesign="Transparent">
                 <headerToolbar>
                     <OverflowToolbar style="Clear">
+                        <svm:SmartVariantManagement id="ssamTableVariants" persistencyKey="evora.ssamanalyticstool.TechnicianActivity.Table"
+                                                    showShare="false"/>
                         <Title text="{= ${i18n>xtit.tableTitle} + ' (' + ${ui>/rowCount} + ')' }" level="H2" titleStyle="H5"/>
                         <ToolbarSpacer/>
                         <SegmentedButton selectedKey="{ui>/tableFilter}" selectionChange=".onTableFilter">

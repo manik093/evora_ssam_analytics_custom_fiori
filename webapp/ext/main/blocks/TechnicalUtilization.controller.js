@@ -6,8 +6,9 @@ sap.ui.define([
     "sap/m/MessageBox",
     "sap/m/MessageToast",
     "sap/ui/core/Fragment",
+    "sap/ui/comp/smartvariants/PersonalizableInfo",
     "evora/ssamanalyticstool/model/PeriodHelper"
-], function (Controller, Component, JSONModel, DateFormat, MessageBox, MessageToast, Fragment, PeriodHelper) {
+], function (Controller, Component, JSONModel, DateFormat, MessageBox, MessageToast, Fragment, PersonalizableInfo, PeriodHelper) {
     "use strict";
 
     /* ---------- helpers ---------- */
@@ -16,6 +17,9 @@ sap.ui.define([
     var BAND_COLORS = ["#36A41D", "#1873B4", "#E9A23B", "#D20A0A"];
 
     var oMedium = DateFormat.getDateInstance({ pattern: "dd MMM yyyy" });
+    var oIsoDay = DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" });
+    var VARIANT_KEY = "evora.ssamanalyticstool.TechnicianUtilization.FilterBar";
+    var TABLE_VARIANT_KEY = "evora.ssamanalyticstool.TechnicianActivity.Table";
     var oShort = DateFormat.getDateInstance({ pattern: "dd MMM" });
     var oDateTime = DateFormat.getDateTimeInstance({ pattern: "dd MMM yyyy, HH:mm" });
 
@@ -29,7 +33,6 @@ sap.ui.define([
         { key: "daysSince", textKey: "xtit.tableColDaysSinceLastSync", fallback: "Days Since Last Sync", exports: ["daysSince"] },
         { key: "registeredOn", textKey: "xtit.tableColRegisteredOn", fallback: "Registered On", exports: ["registeredOnIso"] }
     ];
-    var COLUMNS_STORAGE_KEY = "evora.ssam.technicianTable.columns";
 
     function pad(n) { return String(n).padStart(2, "0"); }
     function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -128,9 +131,93 @@ sap.ui.define([
             // The i18n model is not yet available in onInit, so the hint texts were built with fallbacks. Rebuild them now.
             var f = this._ui.getProperty("/filter");
             this._setFilters(f.periodType, f.compare);
+            this._setupVariants();
             this._loadValueHelps()
                 .then(this._loadAll.bind(this))
                 .catch(this._showError.bind(this));
+        },
+
+        /* ---------- variant management ---------- */
+        /*
+         * Connects the SmartVariantManagement control to the filter bar. The filter bar is registered as the
+         * personalizable control: it hands over its current filter values (fetchVariant) and takes a saved variant back (applyVariant).
+         * The variants are stored by the personalization service under the persistency key.
+         */
+        _setupVariants: function () {
+            var that = this;
+            this._registerVariants("ssamVariants", "ssamFilterBar", VARIANT_KEY,
+                function () { return that._fetchFilterVariant(); },
+                function (oVariant) { that._applyFilterVariant(oVariant); });
+            this._registerVariants("ssamTableVariants", "techTable", TABLE_VARIANT_KEY,
+                function () { return that._fetchTableVariant(); },
+                function (oVariant) { that._applyTableVariant(oVariant); });
+        },
+
+        /*
+         * Registers a control as personalizable control of a SmartVariantManagement control: the control hands over
+         * its current settings (fnFetch) and takes a saved variant back (fnApply).
+         */
+        _registerVariants: function (sVariantsId, sControlId, sKey, fnFetch, fnApply) {
+            var oVariants = this.byId(sVariantsId);
+            var oControl = this.byId(sControlId);
+            if (!oVariants || !oControl) { return; }
+
+            // SmartVariantManagement reads the key of a personalizable control by its property name
+            var fnGetProperty = oControl.getProperty;
+            oControl.getProperty = function (sName) {
+                return sName === "persistencyKey" ? sKey : fnGetProperty.apply(this, arguments);
+            };
+            oControl.getPersistencyKey = function () { return sKey; };
+            oControl.fetchVariant = fnFetch;
+            oControl.applyVariant = fnApply;
+            oControl.getCurrentVariantId = function () { return oVariants.getCurrentVariantId(); };
+            oControl.setCurrentVariantId = function (sId) { oVariants.setCurrentVariantId(sId); };
+
+            oVariants.addPersonalizableControl(new PersonalizableInfo({
+                type: "table",
+                keyName: "persistencyKey",
+                dataSource: "",
+                control: oControl
+            }));
+            oVariants.initialise(function () { /* variants loaded, the default variant is applied by the control */ }, oControl);
+        },
+
+        /* Visible table columns for saving in a variant. */
+        _fetchTableVariant: function () {
+            return { cols: Object.assign({}, this._ui.getProperty("/cols")) };
+        },
+
+        /* Shows and hides the table columns as saved in the variant; columns missing in it stay visible. */
+        _applyTableVariant: function (oVariant) {
+            var mSaved = (oVariant && oVariant.cols) || {};
+            var m = {};
+            TABLE_COLUMNS.forEach(function (c) { m[c.key] = mSaved[c.key] !== false; });
+            this._ui.setProperty("/cols", m);
+        },
+
+        /* Current filter values as plain JSON (dates as yyyy-MM-dd) for saving in a variant. */
+        _fetchFilterVariant: function () {
+            var f = this._ui.getProperty("/filter");
+            return {
+                periodType: f.periodType,
+                from: f.from ? oIsoDay.format(f.from) : null,
+                to: f.to ? oIsoDay.format(f.to) : null,
+                compare: f.compare,
+                apps: (f.apps || []).slice(),
+                techs: (f.techs || []).slice()
+            };
+        },
+
+        /* Writes a saved variant into the filters and recalculates the period texts. Data is reloaded with Go. */
+        _applyFilterVariant: function (oVariant) {
+            if (!oVariant) { return; }
+            var sType = oVariant.periodType || "THIS_MONTH";
+            if (sType === "CUSTOM" && oVariant.from && oVariant.to) {
+                this._custom = { start: oIsoDay.parse(oVariant.from), end: oIsoDay.parse(oVariant.to) };
+            }
+            this._ui.setProperty("/filter/apps", oVariant.apps || []);
+            this._ui.setProperty("/filter/techs", oVariant.techs || []);
+            this._setFilters(sType, oVariant.compare || "PREVIOUS");
         },
 
         /* ---------- configuration ---------- */
@@ -412,7 +499,7 @@ sap.ui.define([
                 registered: int(registered),
                 newlyText: "+" + int(newly) + " newly registered in period",
                 active: int(active),
-                rateSubtitle: "Active ÷ registered · target " + target + " %",
+                rateSubtitle: "Active ÷ Registered in Period · Target " + target + " %",
                 rateText: rate.toFixed(1) + " %",
                 rateState: rate >= target ? "Success" : "Warning",
                 inactive: int(Math.max(registered - active, 0)),
@@ -610,22 +697,17 @@ sap.ui.define([
         },
 
         /* ---------- table columns (add / remove) ---------- */
-        /*
-         * Reads the visible columns from the browser storage; all columns are visible by default.
-         * Storage can be blocked, so every access is guarded.
-         */
+        /* All columns are visible by default; the table variant restores a saved selection. */
         _loadColumnSettings: function () {
             var m = {};
             TABLE_COLUMNS.forEach(function (c) { m[c.key] = true; });
-            try {
-                var saved = JSON.parse(window.localStorage.getItem(COLUMNS_STORAGE_KEY) || "null");
-                if (saved) { TABLE_COLUMNS.forEach(function (c) { if (saved[c.key] === false) { m[c.key] = false; } }); }
-            } catch (e) { /* storage not available: keep defaults */ }
             return m;
         },
 
+        /* The column choice changed: mark the table variant as modified so it can be saved. */
         _saveColumnSettings: function () {
-            try { window.localStorage.setItem(COLUMNS_STORAGE_KEY, JSON.stringify(this._ui.getProperty("/cols"))); } catch (e) { /* ignore */ }
+            var oVariants = this.byId("ssamTableVariants");
+            if (oVariants && oVariants.currentVariantSetModified) { oVariants.currentVariantSetModified(true); }
         },
 
         /* Opens the column chooser dialog (created once, then reused). */
