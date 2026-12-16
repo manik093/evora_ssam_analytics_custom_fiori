@@ -5,8 +5,9 @@ sap.ui.define([
     "sap/ui/core/format/DateFormat",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
+    "sap/ui/core/Fragment",
     "evora/ssamanalyticstool/model/PeriodHelper"
-], function (Controller, Component, JSONModel, DateFormat, MessageBox, MessageToast, PeriodHelper) {
+], function (Controller, Component, JSONModel, DateFormat, MessageBox, MessageToast, Fragment, PeriodHelper) {
     "use strict";
 
     /* ---------- helpers ---------- */
@@ -17,6 +18,18 @@ sap.ui.define([
     var oMedium = DateFormat.getDateInstance({ pattern: "dd MMM yyyy" });
     var oShort = DateFormat.getDateInstance({ pattern: "dd MMM" });
     var oDateTime = DateFormat.getDateTimeInstance({ pattern: "dd MMM yyyy, HH:mm" });
+
+    /* Optional table columns the user can add or remove (the Technician column is always shown) */
+    var TABLE_COLUMNS = [
+        { key: "status", textKey: "xtit.tableColStatus", fallback: "Status", exports: ["status"] },
+        { key: "engagement", textKey: "xtit.tableColEngagement", fallback: "Engagement", exports: ["engagement"] },
+        { key: "activeDays", textKey: "xtit.tableColActiveDays", fallback: "Active Days", exports: ["activeDays"] },
+        { key: "syncs", textKey: "xtit.tableColSyncs", fallback: "Syncs", exports: ["syncs"] },
+        { key: "lastSync", textKey: "xtit.tableColLastSync", fallback: "Last Sync", exports: ["lastSyncIso"] },
+        { key: "daysSince", textKey: "xtit.tableColDaysSinceLastSync", fallback: "Days Since Last Sync", exports: ["daysSince"] },
+        { key: "registeredOn", textKey: "xtit.tableColRegisteredOn", fallback: "Registered On", exports: ["registeredOnIso"] }
+    ];
+    var COLUMNS_STORAGE_KEY = "evora.ssam.technicianTable.columns";
 
     function pad(n) { return String(n).padStart(2, "0"); }
     function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -92,6 +105,8 @@ sap.ui.define([
                 neverSyncedMessage: "",
                 technicians: [],
                 rows: [],
+                cols: this._loadColumnSettings(),
+                colList: [],
                 tableFilter: "all",
                 search: "",
                 counts: { all: 0, inactive: 0, never: 0, active: 0 },
@@ -590,6 +605,68 @@ sap.ui.define([
             }).catch(this._showError.bind(this));
         },
 
+        /* ---------- table columns (add / remove) ---------- */
+        /*
+         * Reads the visible columns from the browser storage; all columns are visible by default.
+         * Storage can be blocked, so every access is guarded.
+         */
+        _loadColumnSettings: function () {
+            var m = {};
+            TABLE_COLUMNS.forEach(function (c) { m[c.key] = true; });
+            try {
+                var saved = JSON.parse(window.localStorage.getItem(COLUMNS_STORAGE_KEY) || "null");
+                if (saved) { TABLE_COLUMNS.forEach(function (c) { if (saved[c.key] === false) { m[c.key] = false; } }); }
+            } catch (e) { /* storage not available: keep defaults */ }
+            return m;
+        },
+
+        _saveColumnSettings: function () {
+            try { window.localStorage.setItem(COLUMNS_STORAGE_KEY, JSON.stringify(this._ui.getProperty("/cols"))); } catch (e) { /* ignore */ }
+        },
+
+        /* Opens the column chooser dialog (created once, then reused). */
+        onColumnSettings: function () {
+            var that = this;
+            var mCols = this._ui.getProperty("/cols");
+            this._ui.setProperty("/colList", TABLE_COLUMNS.map(function (c) {
+                return { key: c.key, label: that._text(c.textKey, [], c.fallback), visible: mCols[c.key] !== false };
+            }));
+            if (!this._pColumnDialog) {
+                this._pColumnDialog = Fragment.load({
+                    id: this.getView().getId(),
+                    name: "evora.ssamanalyticstool.ext.main.blocks.fragments.ColumnSettingsDialog",
+                    controller: this
+                }).then(function (oDialog) {
+                    that.getView().addDependent(oDialog);
+                    return oDialog;
+                });
+            }
+            this._pColumnDialog.then(function (oDialog) { oDialog.open(); });
+        },
+
+        /* A column was ticked or unticked: the table shows or hides it at once and the choice is remembered. */
+        onColumnSelectionChange: function () {
+            var m = {};
+            this._ui.getProperty("/colList").forEach(function (c) { m[c.key] = c.visible; });
+            this._ui.setProperty("/cols", m);
+            this._saveColumnSettings();
+        },
+
+        /* Shows all columns again. */
+        onColumnReset: function () {
+            var m = {};
+            TABLE_COLUMNS.forEach(function (c) { m[c.key] = true; });
+            this._ui.setProperty("/cols", m);
+            this._ui.setProperty("/colList", this._ui.getProperty("/colList").map(function (c) {
+                return { key: c.key, label: c.label, visible: true };
+            }));
+            this._saveColumnSettings();
+        },
+
+        onColumnDialogClose: function () {
+            this._pColumnDialog.then(function (oDialog) { oDialog.close(); });
+        },
+
         /* ---------- table ---------- */
         /*
          * Handler of the status buttons (All, Inactive, Never Synced, Active) above the table.
@@ -633,6 +710,11 @@ sap.ui.define([
          */
         onExport: function () {
             var aRows = this._ui.getProperty("/rows");
+            var mCols = this._ui.getProperty("/cols");
+            var mHidden = {};
+            TABLE_COLUMNS.forEach(function (c) {
+                if (mCols[c.key] === false) { c.exports.forEach(function (p) { mHidden[p] = true; }); }
+            });
             sap.ui.require(["sap/ui/export/Spreadsheet", "sap/ui/export/library"], function (Spreadsheet, exportLibrary) {
                 var T = exportLibrary.EdmType;
                 var oSheet = new Spreadsheet({
@@ -648,7 +730,7 @@ sap.ui.define([
                             { label: "Last Sync", property: "lastSyncIso", type: T.String },
                             { label: "Days Since Last Sync", property: "daysSince", type: T.Number },
                             { label: "Registered On", property: "registeredOnIso", type: T.String }
-                        ]
+                        ].filter(function (c) { return !mHidden[c.property]; })
                     },
                     dataSource: aRows,
                     fileName: "Technician_Activity.xlsx",

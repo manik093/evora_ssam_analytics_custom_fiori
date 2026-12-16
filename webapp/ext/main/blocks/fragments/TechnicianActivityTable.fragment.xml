@@ -19,18 +19,19 @@
                             </items>
                         </SegmentedButton>
                         <SearchField width="14rem" placeholder="{i18n>xtit.tableSearchPlaceholder}" value="{ui>/search}" liveChange=".onTableSearch"/>
+                        <Button icon="sap-icon://action-settings" tooltip="{i18n>xtit.tableColumns}" type="Transparent" press=".onColumnSettings"/>
                         <Button text="{i18n>xtit.tableExport}" icon="sap-icon://excel-attachment" type="Transparent" press=".onExport"/>
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
                     <Column><Text text="{i18n>xtit.tableColTechnician}"/></Column>
-                    <Column><Text text="{i18n>xtit.tableColStatus}"/></Column>
-                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColEngagement}"/></Column>
-                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColActiveDays}"/></Column>
-                    <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColSyncs}"/></Column>
-                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>xtit.tableColLastSync}"/></Column>
-                    <Column hAlign="End"><Text text="{i18n>xtit.tableColDaysSinceLastSync}"/></Column>
-                    <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>xtit.tableColRegisteredOn}"/></Column>
+                    <Column visible="{ui>/cols/status}"><Text text="{i18n>xtit.tableColStatus}"/></Column>
+                    <Column visible="{ui>/cols/engagement}" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColEngagement}"/></Column>
+                    <Column visible="{ui>/cols/activeDays}" hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColActiveDays}"/></Column>
+                    <Column visible="{ui>/cols/syncs}" hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>xtit.tableColSyncs}"/></Column>
+                    <Column visible="{ui>/cols/lastSync}" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>xtit.tableColLastSync}"/></Column>
+                    <Column visible="{ui>/cols/daysSince}" hAlign="End"><Text text="{i18n>xtit.tableColDaysSinceLastSync}"/></Column>
+                    <Column visible="{ui>/cols/registeredOn}" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>xtit.tableColRegisteredOn}"/></Column>
                 </columns>
                 <items>
                     <ColumnListItem>
