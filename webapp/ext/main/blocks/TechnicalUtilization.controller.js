@@ -511,7 +511,7 @@ sap.ui.define([
                 activeDeltaText: "", activeDeltaState: "None",
                 avgDeltaText: "", avgDeltaState: "None"
             };
-            var sTarget = rate >= target ? "at or above target" : "below target";
+            var sTarget = rate >= target ? "At or above target" : "Below target";
             kpi.rateDeltaText = sTarget;
 
             if (r.prev && res[3]) {
@@ -527,9 +527,10 @@ sap.ui.define([
 
                 kpi.activeDeltaText = deltaText(active - pActive, 0) + " " + sCmp;
                 kpi.activeDeltaState = active >= pActive ? "Success" : "Error";
-                kpi.rateDeltaText = deltaText(rate - pRate, 1, " pp") + " · " + sTarget;
+                kpi.rateDeltaText = deltaText(rate - pRate, 1, " pp") +" " + sCmp +" · " + sTarget;
                 kpi.avgDeltaText = deltaText(avg - pAvg, 1) + " " + sCmp;
                 kpi.avgDeltaState = avg >= pAvg ? "Success" : "Error";
+                console.log(deltaText(active - pActive, 0) , sCmp)
             }
             this._ui.setProperty("/kpi", kpi);
 
