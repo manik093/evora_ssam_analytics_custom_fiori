@@ -4,8 +4,9 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/format/DateFormat",
     "sap/m/MessageBox",
-    "sap/m/MessageToast"
-], function (Controller, Component, JSONModel, DateFormat, MessageBox, MessageToast) {
+    "sap/m/MessageToast",
+    "evora/ssamanalyticstool/model/PeriodHelper"
+], function (Controller, Component, JSONModel, DateFormat, MessageBox, MessageToast, PeriodHelper) {
     "use strict";
 
     /* ---------- helpers ---------- */
@@ -63,11 +64,17 @@ sap.ui.define([
                 asOf: "",
                 currentDate:today,
                 filter: {
-                    from: new Date(today.getFullYear(), today.getMonth(), 1),
+                    from: today,
                     to: today,
+                    periodType: "THIS_MONTH",
+                    periodState: "None",
+                    periodHint: "",
+                    compare: "PREVIOUS",
+                    comparison: null,
+                    comparisonText: "",
+                    comparisonHint: "",
                     apps: [],
-                    techs: [],
-                    compare: "previous"
+                    techs: []
                 },
                 apps: [],
                 techList: [],
@@ -93,7 +100,8 @@ sap.ui.define([
             this._ui.setSizeLimit(10000);
             this.getView().setModel(this._ui, "ui");
             this._setupCharts();
-            this.byId("fPeriod").setMaxDate(today);
+            this._custom = null;   // last custom range, kept for the next switch to Custom Date Range
+            this._setFilters("THIS_MONTH", "PREVIOUS");
         },
         /*
          * Runs once before the first rendering and starts the initial load.
@@ -214,45 +222,81 @@ sap.ui.define([
         /* ---------- periods ---------- */
         /*
          * Builds the active date range from the filter: start, end (never later than today) and today.
-         * Also includes the comparison period calculated by _previousRange.
+         * The comparison period is the one already calculated by PeriodHelper and shown in the filter bar (null = no comparison).
          */
         _range: function () {
             var f = this._ui.getProperty("/filter");
             var today = startOfDay(new Date());
             var from = startOfDay(f.from);
             var to = minDate(startOfDay(f.to), today);
-            return { from: from, to: to, today: today, prev: this._previousRange(from, to, f.compare) };
+            var c = f.comparison;
+            return { from: from, to: to, today: today, prev: c ? { from: c.start, to: c.end } : null };
         },
 
         /*
-         * Calculates the comparison period for the selected mode: none, same period last year or previous period.
-         * For a month-to-date range it compares with the same days of the previous month, otherwise with an equally long period before it.
+         * Returns a translated text from the i18n model; falls back to the given English text with {0}, {1} filled in.
          */
-        _previousRange: function (from, to, sMode) {
-            if (sMode === "none") { return null; }
-            if (sMode === "lastYear") {
-                var a = new Date(from), b = new Date(to);
-                a.setFullYear(a.getFullYear() - 1);
-                b.setFullYear(b.getFullYear() - 1);
-                return { from: a, to: b };
+        _text: function (sKey, aArgs, sFallback) {
+            try {
+                return this.getView().getModel("i18n").getResourceBundle().getText(sKey, aArgs);
+            } catch (e) {
+                return sFallback.replace(/\{(\d+)\}/g, function (m, i) { return (aArgs || [])[+i]; });
             }
-            /* Month-to-date: compare with the same days of the previous month */
-            if (from.getDate() === 1 && from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
-                var pFrom = new Date(from.getFullYear(), from.getMonth() - 1, 1);
-                var pEnd = new Date(from.getFullYear(), from.getMonth(), 0);
-                return { from: pFrom, to: minDate(new Date(pFrom.getFullYear(), pFrom.getMonth(), to.getDate()), pEnd) };
-            }
-            var len = Math.round((to - from) / 86400000);
-            var pTo = addDays(from, -1);
-            return { from: addDays(pTo, -len), to: pTo };
         },
 
         /*
-         * Returns the short text used in the KPI deltas ("vs. previous period" or "vs. same period last year").
-         * The text depends on the selected Compare With option.
+         * Calculates period and comparison period with PeriodHelper and writes them, the hint lines and the
+         * state of the Period field into the ui model. Called on every change of Period Type, custom dates and Compare With.
+         * The data itself is only reloaded with Go.
          */
-        _compareLabel: function () {
-            return this._ui.getProperty("/filter/compare") === "lastYear" ? "vs. same period last year" : "vs. previous period";
+        _setFilters: function (sType, sMode) {
+            var m = this._ui;
+            var today = m.getProperty("/currentDate");
+            var oPeriod = PeriodHelper.getPeriod(sType, today, this._custom);
+            var oComp = PeriodHelper.getComparison(sType, oPeriod, sMode);
+            m.setProperty("/filter/periodType", sType);
+            m.setProperty("/filter/compare", sMode);
+            if (oPeriod) {
+                m.setProperty("/filter/from", oPeriod.start);
+                m.setProperty("/filter/to", oPeriod.end);
+            }
+            m.setProperty("/filter/periodState", oPeriod ? "None" : "Error");
+            m.setProperty("/filter/comparison", oComp);
+            m.setProperty("/filter/comparisonText", PeriodHelper.fmtRange(oComp));
+
+            var sTypeText = this._text("xtit.periodType_" + sType, [], sType);
+            m.setProperty("/filter/periodHint", !oPeriod ? "" : sType === "CUSTOM"
+                ? this._text("xtit.periodHintCustom", [PeriodHelper.daysBetween(oPeriod.start, oPeriod.end) + 1], "{0} days · editable")
+                : this._text("xtit.periodHintFixed", [PeriodHelper.daysBetween(oPeriod.start, oPeriod.end) + 1, sTypeText], "{0} days · set by {1}"));
+            m.setProperty("/filter/comparisonHint", oComp
+                ? this._text("xtit.comparisonHint", [PeriodHelper.daysBetween(oComp.start, oComp.end) + 1], "{0} days · read-only")
+                : this._text("xtit.notApplicable", [], "Not applicable – no comparison selected"));
+        },
+
+        /*
+         * Period Type or Compare With changed. When switching to Custom Date Range for the first time the field is
+         * prefilled with the range shown before; later switches restore the last custom range.
+         */
+        onFilterChange: function () {
+            var f = this._ui.getProperty("/filter");
+            if (f.periodType === "CUSTOM" && !this._custom) {
+                this._custom = { start: f.from, end: f.to };
+            }
+            this._setFilters(f.periodType, f.compare);
+        },
+
+        /* Custom dates edited: remember them and recalculate. */
+        onCustomRangeChange: function (oEvent) {
+            var oSrc = oEvent.getSource();
+            this._custom = { start: oSrc.getDateValue(), end: oSrc.getSecondDateValue() };
+            this._setFilters("CUSTOM", this._ui.getProperty("/filter/compare"));
+        },
+
+        /*
+         * Short text used in the KPI deltas, naming the compared dates, e.g. "vs. 01 Nov 2026 – 15 Nov 2026".
+         */
+        _compareLabel: function (oPrev) {
+            return oPrev ? "vs. " + PeriodHelper.fmtRange({ start: oPrev.from, end: oPrev.to }) : "";
         },
 
         /* ---------- main load ---------- */
@@ -262,6 +306,7 @@ sap.ui.define([
          */
         onGo: function () {
             var f = this._ui.getProperty("/filter");
+            if (f.periodState === "Error") { return; }   // custom start after end: Go does nothing
             if (!f.from || !f.to) {
                 MessageToast.show("Select a period first.");
                 return;
@@ -371,7 +416,7 @@ sap.ui.define([
                 var pRegistered = num(res[4] && res[4][0] && res[4][0].RegisteredTechnicians);
                 var pRate = pRegistered ? pActive / pRegistered * 100 : 0;
                 var pAvg = pActive ? pDays / pActive : 0;
-                var sCmp = this._compareLabel();
+                var sCmp = this._compareLabel(r.prev);
 
                 kpi.activeDeltaText = deltaText(active - pActive, 0) + " " + sCmp;
                 kpi.activeDeltaState = active >= pActive ? "Success" : "Error";
