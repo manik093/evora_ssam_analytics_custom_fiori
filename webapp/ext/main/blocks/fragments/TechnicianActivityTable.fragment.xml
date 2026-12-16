@@ -19,8 +19,8 @@
                             </items>
                         </SegmentedButton>
                         <SearchField width="14rem" placeholder="{i18n>xtit.tableSearchPlaceholder}" value="{ui>/search}" liveChange=".onTableSearch"/>
-                        <Button icon="sap-icon://action-settings" tooltip="{i18n>xtit.tableColumns}" type="Transparent" press=".onColumnSettings"/>
                         <Button text="{i18n>xtit.tableExport}" icon="sap-icon://excel-attachment" type="Transparent" press=".onExport"/>
+                         <Button icon="sap-icon://action-settings" tooltip="{i18n>xtit.tableColumns}" type="Transparent" press=".onColumnSettings"/>
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
