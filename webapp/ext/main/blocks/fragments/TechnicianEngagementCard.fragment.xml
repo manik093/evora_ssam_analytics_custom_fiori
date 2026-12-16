@@ -15,9 +15,10 @@
         </f:header>
         <f:content>
             <VBox width="100%" class="ssamCardBody">
-                <HBox alignItems="Center" wrap="Wrap">
-                    <viz:VizFrame id="engagementChart" vizType="donut" width="200px" height="220px"
+                <HBox alignItems="Center" wrap="NoWrap">
+                    <viz:VizFrame id="engagementChart" vizType="donut" width="100%" height="340px"
                                   uiConfig="{applicationSet:'fiori'}">
+                        <viz:layoutData><FlexItemData baseSize="62%" growFactor="1" shrinkFactor="1" minWidth="10rem"/></viz:layoutData>
                         <viz:dataset>
                             <viz.data:FlattenedDataset data="{ui>/bands}">
                                 <viz.data:dimensions>
@@ -33,7 +34,8 @@
                             <viz.feeds:FeedItem uid="color" type="Dimension" values="Band"/>
                         </viz:feeds>
                     </viz:VizFrame>
-                    <VBox class="ssamLegend">
+                    <VBox class="ssamLegend ssamLegendCompact">
+                        <layoutData><FlexItemData baseSize="38%" growFactor="0" shrinkFactor="1" minWidth="7rem"/></layoutData>
                         <Text text="{ui>/totalRegisteredText}" class="ssamStrong"/>
                         <List items="{ui>/bands}" showSeparators="None" backgroundDesign="Transparent">
                             <CustomListItem>

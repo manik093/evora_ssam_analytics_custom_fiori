@@ -48,3 +48,9 @@
 .ssamCardBody .sapMSegBBtn {
     min-width: 6.5rem;
 }.ssamFilterGo { margin-top: 1.75rem; }
+
+/* Technician Engagement: larger donut, compact legend */
+.ssamLegend.ssamLegendCompact { margin-left: 0.25rem; }
+.ssamLegendCompact .sapMText { font-size: 0.75rem; }
+.ssamLegendCompact .ssamMuted { font-size: 0.6875rem; }
+.ssamLegendCompact .ssamLegendRow { padding: 0.125rem 0; }
