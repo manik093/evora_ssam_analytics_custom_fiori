@@ -125,6 +125,9 @@ sap.ui.define([
         onBeforeRendering: function () {
             if (this._started) { return; }
             this._started = true;
+            // The i18n model is not yet available in onInit, so the hint texts were built with fallbacks. Rebuild them now.
+            var f = this._ui.getProperty("/filter");
+            this._setFilters(f.periodType, f.compare);
             this._loadValueHelps()
                 .then(this._loadAll.bind(this))
                 .catch(this._showError.bind(this));
@@ -281,21 +284,22 @@ sap.ui.define([
 
             var sTypeText = this._text("xtit.periodType_" + sType, [], sType);
             m.setProperty("/filter/periodHint", !oPeriod ? "" : sType === "CUSTOM"
-                ? this._text("xtit.periodHintCustom", [PeriodHelper.daysBetween(oPeriod.start, oPeriod.end) + 1], "{0} days · editable")
+                ? this._text("xtit.periodHintCustom", [PeriodHelper.daysBetween(oPeriod.start, oPeriod.end) + 1], "{0} days")
                 : this._text("xtit.periodHintFixed", [PeriodHelper.daysBetween(oPeriod.start, oPeriod.end) + 1, sTypeText], "{0} days · set by {1}"));
             m.setProperty("/filter/comparisonHint", oComp
-                ? this._text("xtit.comparisonHint", [PeriodHelper.daysBetween(oComp.start, oComp.end) + 1], "{0} days · read-only")
+                ? this._text("xtit.comparisonHint", [PeriodHelper.daysBetween(oComp.start, oComp.end) + 1], "{0} days")
                 : this._text("xtit.notApplicable", [], "Not applicable – no comparison selected"));
         },
 
         /*
          * Period Type or Compare With changed. When switching to Custom Date Range for the first time the field is
-         * prefilled with the range shown before; later switches restore the last custom range.
+         * prefilled with the current month (this month's dates).
          */
         onFilterChange: function () {
             var f = this._ui.getProperty("/filter");
-            if (f.periodType === "CUSTOM" && !this._custom) {
-                this._custom = { start: f.from, end: f.to };
+            if (f.periodType === "CUSTOM") {
+                // Switching to Custom Date Range always preselects the current month (1st until today)
+                this._custom = PeriodHelper.getPeriod("THIS_MONTH", this._ui.getProperty("/currentDate"));
             }
             this._setFilters(f.periodType, f.compare);
         },
