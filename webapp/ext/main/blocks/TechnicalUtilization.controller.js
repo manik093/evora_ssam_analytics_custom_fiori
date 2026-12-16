@@ -131,6 +131,7 @@ sap.ui.define([
             // The i18n model is not yet available in onInit, so the hint texts were built with fallbacks. Rebuild them now.
             var f = this._ui.getProperty("/filter");
             this._setFilters(f.periodType, f.compare);
+            this._setTrendAxisTitles();
             this._setupVariants();
             this._loadValueHelps()
                 .then(this._loadAll.bind(this))
@@ -827,6 +828,17 @@ sap.ui.define([
         },
 
         /* ---------- charts ---------- */
+        /*
+         * Shows the axis titles of the trend chart (left: active technicians, right: utilization rate).
+         * Done in onBeforeRendering because the i18n model is not available in onInit.
+         */
+        _setTrendAxisTitles: function () {
+            this.byId("trendChart").setVizProperties({
+                valueAxis: { title: { visible: true, text: this._text("xtit.trendAxisActive", [], "Active Technicians") } },
+                valueAxis2: { title: { visible: true, text: this._text("xtit.trendAxisRate", [], "Utilization rate (%)") } }
+            });
+        },
+
         /*
          * Sets the viz properties of the three charts: trend (combination), engagement (donut) and weekday (column).
          * Defines colors, legend, axis titles and data labels; called once when the view is initialized.

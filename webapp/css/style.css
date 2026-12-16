@@ -36,7 +36,7 @@
 .ssamCard { width: 100%; }
 .ssamCardBody { padding: 0 1rem 1rem; box-sizing: border-box; }
 
-.ssamLegend { margin-left: 1rem; min-width: 14rem; flex: 1; }
+.ssamLegend { margin-left: 0.5rem; min-width: 10rem; flex: 1; }
 .ssamLegend .sapMLIB { padding: 0; }
 .ssamLegendRow { padding: 0.25rem 0; }
 

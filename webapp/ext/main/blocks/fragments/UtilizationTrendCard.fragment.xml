@@ -9,7 +9,7 @@
     xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds">
 
     <f:Card class="ssamCard">
-        <f:layoutData><l:GridData span="XL7 L7 M12 S12"/></f:layoutData>
+        <f:layoutData><l:GridData span="XL8 L8 M12 S12"/></f:layoutData>
         <f:header>
             <card:Header title="{i18n>xtit.trendTitle}"
                          subtitle="{i18n>xtit.trendSubtitle}"/>

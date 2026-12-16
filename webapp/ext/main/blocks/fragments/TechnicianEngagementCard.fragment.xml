@@ -9,14 +9,14 @@
     xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds">
 
     <f:Card class="ssamCard">
-        <f:layoutData><l:GridData span="XL5 L5 M12 S12"/></f:layoutData>
+        <f:layoutData><l:GridData span="XL4 L4 M12 S12"/></f:layoutData>
         <f:header>
             <card:Header title="{i18n>xtit.engagementTitle}" subtitle="{i18n>xtit.engagementSubtitle}"/>
         </f:header>
         <f:content>
             <VBox width="100%" class="ssamCardBody">
                 <HBox alignItems="Center" wrap="Wrap">
-                    <viz:VizFrame id="engagementChart" vizType="donut" width="320px" height="320px"
+                    <viz:VizFrame id="engagementChart" vizType="donut" width="200px" height="220px"
                                   uiConfig="{applicationSet:'fiori'}">
                         <viz:dataset>
                             <viz.data:FlattenedDataset data="{ui>/bands}">
