@@ -1,0 +1,36 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <HBox wrap="Wrap" alignItems="End" class="ssamPanel ssamFilterBar">
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterPeriod}" labelFor="fPeriod"/>
+            <DateRangeSelection id="fPeriod" width="16rem" displayFormat="dd MMM yyyy"
+                                dateValue="{ui>/filter/from}" secondDateValue="{ui>/filter/to}"/>
+        </VBox>
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterMobileApplication}" labelFor="fApp"/>
+            <MultiComboBox id="fApp" width="16rem" placeholder="{i18n>xtit.filterAllApplications}"
+                           selectedKeys="{ui>/filter/apps}" items="{ui>/apps}">
+                <core:Item key="{ui>MobileApplication}" text="{ui>MobileApplication}"/>
+            </MultiComboBox>
+        </VBox>
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterTechnician}" labelFor="fTech"/>
+            <MultiComboBox id="fTech" width="16rem" placeholder="{i18n>xtit.filterAllTechnicians}" showSecondaryValues="true"
+                           selectedKeys="{ui>/filter/techs}" items="{path: 'ui>/techList', length: 5000}">
+                <core:ListItem key="{ui>MobileUser}" text="{ui>TechnicianName}" additionalText="{ui>MobileUser}"/>
+            </MultiComboBox>
+        </VBox>
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterCompareWith}" labelFor="fCompare"/>
+            <Select id="fCompare" width="14rem" selectedKey="{ui>/filter/compare}">
+                <core:Item key="previous" text="{i18n>xtit.comparePreviousPeriod}"/>
+                <core:Item key="lastYear" text="{i18n>xtit.compareLastYear}"/>
+                <core:Item key="none" text="{i18n>xtit.compareNone}"/>
+            </Select>
+        </VBox>
+        <Button text="{i18n>xtit.filterGo}" type="Emphasized" press=".onGo" class="ssamFilter"/>
+    </HBox>
+
+</core:FragmentDefinition>
