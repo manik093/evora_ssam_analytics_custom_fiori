@@ -385,9 +385,9 @@ sap.ui.define([
          */
         onFilterChange: function () {
             var f = this._ui.getProperty("/filter");
-            if (f.periodType === "CUSTOM") {
-                // Switching to Custom Date Range always preselects the current month (1st until today)
-                this._custom = PeriodHelper.getPeriod("THIS_MONTH", this._ui.getProperty("/currentDate"));
+            if (f.periodType === "CUSTOM" && f.from && f.to) {
+                // Switching to Custom Date Range keeps the dates currently shown in the Period field
+                this._custom = { start: f.from, end: f.to };
             }
             this._setFilters(f.periodType, f.compare);
         },
