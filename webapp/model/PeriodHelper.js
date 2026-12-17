@@ -1,4 +1,6 @@
-sap.ui.define([], function () {
+sap.ui.define([
+  "evora/ssamanalyticstool/util/DateUtil"
+], function (DateUtil) {
   "use strict";
   /* PeriodHelper – pure date logic for the SSAM Analytics filter bar.
      All dates are LOCAL calendar dates (Date objects at 00:00 local time).
@@ -7,12 +9,12 @@ sap.ui.define([], function () {
   const PERIOD_TYPES = ["TODAY", "THIS_WEEK", "THIS_MONTH", "THIS_QUARTER", "THIS_YEAR", "CUSTOM"];
   const COMPARE_MODES = ["PREVIOUS", "LAST_YEAR", "NONE"];
 
+  const startOfDay = DateUtil.startOfDay;
+  const minDate = DateUtil.minDate;
   function d(y, m, day) { return new Date(y, m, day); }                 // m is 0-based
-  function startOfDay(x) { return d(x.getFullYear(), x.getMonth(), x.getDate()); }
   function addDays(x, n) { return d(x.getFullYear(), x.getMonth(), x.getDate() + n); }
   function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
   function daysBetween(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / 86400000); } // b - a
-  function minDate(a, b) { return a < b ? a : b; }
 
   /* Same calendar date shifted by n months; day clamped to month length (31 Mar - 1 month = 28/29 Feb). */
   function addMonthsClamped(x, n) {
@@ -89,7 +91,7 @@ sap.ui.define([], function () {
   function fmt(x) { return String(x.getDate()).padStart(2, "0") + " " + MONTHS[x.getMonth()] + " " + x.getFullYear(); }
   function fmtRange(r) { return !r ? "-- --- ---- – -- --- ----" : (daysBetween(r.start, r.end) === 0 ? fmt(r.start) : fmt(r.start) + " – " + fmt(r.end)); }
   /* Value for OData $filter (Edm.Date), built from local parts. */
-  function toEdmDate(x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+  const toEdmDate = DateUtil.toIso;
 
   return { PERIOD_TYPES, COMPARE_MODES, getPeriod, getComparison, fmtRange, toEdmDate, daysBetween };
 });
