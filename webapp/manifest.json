@@ -28,7 +28,7 @@
         }
       },
       "mainService": {
-        "uri": "/sap/opu/odata4/sap/zsat_ui_utilization_o4_b/srvd/sap/zsat_ui_utilization_o4/0001/",
+        "uri": "/sap/opu/odata4/sap/zsat_ui_analytics_o4_b/srvd/sap/zsat_ui_analytics_o4_b/0001/",
         "type": "OData",
         "settings": {
           "annotations": [
