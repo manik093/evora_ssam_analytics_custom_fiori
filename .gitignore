@@ -1,6 +1,10 @@
 node_modules/
 dist/
+.scp/
 .env
-*.zip
-*.mtar
-mta_archives/
+Makefile*.mta
+mta_archives
+mta-*
+resources
+archive.zip
+.*_mta_build_tmp
