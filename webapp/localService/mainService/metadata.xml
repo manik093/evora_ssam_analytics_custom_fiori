@@ -48,7 +48,7 @@
 <edmx:Include Namespace="Org.OData.Validation.V1" Alias="SAP__validation"/>
 </edmx:Reference>
 <edmx:DataServices>
-<Schema Namespace="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001" Alias="SAP__self">
+<Schema Namespace="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001" Alias="SAP__self">
 <Annotation Term="SAP__core.SchemaVersion" String="1.0.0"/>
 <EntityType Name="GranularityVHType">
 <Key>
@@ -56,6 +56,75 @@
 </Key>
 <Property Name="Granularity" Type="Edm.String" Nullable="false" MaxLength="1"/>
 <Property Name="GranularityText" Type="Edm.String" Nullable="false" MaxLength="10"/>
+</EntityType>
+<EntityType Name="SyncRateTrendType">
+<Key>
+<PropertyRef Name="Granularity"/>
+<PropertyRef Name="PeriodKey"/>
+<PropertyRef Name="MobileApplication"/>
+<PropertyRef Name="SyncType"/>
+</Key>
+<Property Name="Granularity" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="PeriodKey" Type="Edm.String" Nullable="false" MaxLength="8"/>
+<Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="SyncType" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="GranularityText" Type="Edm.String" Nullable="false" MaxLength="10"/>
+<Property Name="PeriodLabel" Type="Edm.String" Nullable="false" MaxLength="10"/>
+<Property Name="PeriodStartDate" Type="Edm.Date"/>
+<Property Name="PeriodEndDate" Type="Edm.Date"/>
+<Property Name="SyncTypeText" Type="Edm.String" Nullable="false" MaxLength="20"/>
+<Property Name="NumberOfSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="SuccessfulSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="FailedSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="InProgressSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="OpenOverOneDaySyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="OpenSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="CompletedSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="TechnicianDays" Type="Edm.Int32" Nullable="false"/>
+<Property Name="SyncingTechnicians" Type="Edm.Int32" Nullable="false"/>
+<Property Name="TechniciansWithFailedSync" Type="Edm.Int32" Nullable="false"/>
+<Property Name="SyncRatePct" Type="Edm.Decimal" Nullable="false" Precision="5" Scale="1"/>
+<Property Name="FailedSyncRatePct" Type="Edm.Decimal" Nullable="false" Precision="5" Scale="1"/>
+<Property Name="SyncsPerTechnicianDay" Type="Edm.Decimal" Nullable="false" Precision="7" Scale="1"/>
+<Property Name="TechniciansAffectedPct" Type="Edm.Decimal" Nullable="false" Precision="5" Scale="1"/>
+<Property Name="TargetSyncRatePct" Type="Edm.Decimal" Nullable="false" Precision="5" Scale="1"/>
+<Property Name="SyncRateCriticality" Type="Edm.Byte" Nullable="false"/>
+</EntityType>
+<EntityType Name="SyncSessionType">
+<Key>
+<PropertyRef Name="SyncSessionInternal"/>
+</Key>
+<Property Name="SyncSessionInternal" Type="Edm.Guid" Nullable="false"/>
+<Property Name="MobileUserInternal" Type="Edm.Guid"/>
+<Property Name="MobileUser" Type="Edm.String" Nullable="false" MaxLength="12"/>
+<Property Name="TechnicianName" Type="Edm.String" Nullable="false" MaxLength="80"/>
+<Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="SyncDate" Type="Edm.Date"/>
+<Property Name="SyncEndDate" Type="Edm.Date"/>
+<Property Name="CalendarYearWeek" Type="Edm.String" Nullable="false" MaxLength="6"/>
+<Property Name="CalendarYearMonth" Type="Edm.String" Nullable="false" MaxLength="6"/>
+<Property Name="CalendarYearQuarter" Type="Edm.String" Nullable="false" MaxLength="5"/>
+<Property Name="CalendarYear" Type="Edm.String" Nullable="false" MaxLength="4"/>
+<Property Name="WeekDay" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="WeekDayName" Type="Edm.String" Nullable="false" MaxLength="60"/>
+<Property Name="SyncType" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="SyncTypeText" Type="Edm.String" Nullable="false" MaxLength="20"/>
+<Property Name="SyncStatus" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="SyncStatusText" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="SyncStatusCriticality" Type="Edm.Byte" Nullable="false"/>
+<Property Name="NumberOfSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="SuccessfulSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="FailedSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="InProgressSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="OpenOverOneDaySyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="OpenSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="CompletedSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="InitialSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="DeltaSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="Technicians" Type="Edm.Int32" Nullable="false"/>
+<Property Name="ActiveDays" Type="Edm.Int32" Nullable="false"/>
+<Property Name="FirstSyncDate" Type="Edm.Date"/>
+<Property Name="LastSyncDate" Type="Edm.Date"/>
 </EntityType>
 <EntityType Name="UtilizationTrendType">
 <Key>
@@ -100,6 +169,15 @@
 </Key>
 <Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
 </EntityType>
+<EntityType Name="SyncStatusVHType">
+<Key>
+<PropertyRef Name="SyncStatus"/>
+</Key>
+<Property Name="SyncStatus" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="SyncStatusText" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="SyncStatusCriticality" Type="Edm.Byte" Nullable="false"/>
+<Property Name="SyncStatusSortOrder" Type="Edm.Byte" Nullable="false"/>
+</EntityType>
 <EntityType Name="TechnicianActivityDayType">
 <Key>
 <PropertyRef Name="MobileUserInternal"/>
@@ -121,12 +199,56 @@
 <Property Name="ActiveTechnicians" Type="Edm.Int32" Nullable="false"/>
 <Property Name="LastActivityDate" Type="Edm.Date"/>
 </EntityType>
+<EntityType Name="SyncTypeVHType">
+<Key>
+<PropertyRef Name="SyncType"/>
+</Key>
+<Property Name="SyncType" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="SyncTypeText" Type="Edm.String" Nullable="false" MaxLength="20"/>
+<Property Name="SyncTypeSortOrder" Type="Edm.Byte" Nullable="false"/>
+</EntityType>
+<EntityType Name="SyncSessionDetailType">
+<Key>
+<PropertyRef Name="SyncSessionInternal"/>
+</Key>
+<Property Name="SyncSessionInternal" Type="Edm.Guid" Nullable="false"/>
+<Property Name="MobileUserInternal" Type="Edm.Guid"/>
+<Property Name="MobileUser" Type="Edm.String" Nullable="false" MaxLength="12"/>
+<Property Name="TechnicianName" Type="Edm.String" Nullable="false" MaxLength="80"/>
+<Property Name="MobileApplication" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="SyncDate" Type="Edm.Date"/>
+<Property Name="WeekDay" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="WeekDayName" Type="Edm.String" Nullable="false" MaxLength="60"/>
+<Property Name="SyncStartHour" Type="Edm.String" Nullable="false" MaxLength="2"/>
+<Property Name="SyncStartDateTime" Type="Edm.DateTimeOffset"/>
+<Property Name="SyncEndDateTime" Type="Edm.DateTimeOffset"/>
+<Property Name="SyncStartTime" Type="Edm.TimeOfDay" Nullable="false"/>
+<Property Name="SyncEndTime" Type="Edm.TimeOfDay" Nullable="false"/>
+<Property Name="SyncEndDate" Type="Edm.Date"/>
+<Property Name="SyncType" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="SyncTypeText" Type="Edm.String" Nullable="false" MaxLength="20"/>
+<Property Name="SyncStatus" Type="Edm.String" Nullable="false" MaxLength="1"/>
+<Property Name="SyncStatusText" Type="Edm.String" Nullable="false" MaxLength="30"/>
+<Property Name="SyncStatusCriticality" Type="Edm.Byte" Nullable="false"/>
+<Property Name="NumberOfSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="SuccessfulSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="FailedSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="OpenSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="CompletedSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="InitialSyncs" Type="Edm.Int32" Nullable="false"/>
+<Property Name="LastSuccessfulSyncDateTime" Type="Edm.DateTimeOffset"/>
+</EntityType>
 <EntityContainer Name="Container">
-<EntitySet Name="GranularityVH" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.GranularityVHType"/>
-<EntitySet Name="MobileApplicationVH" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.MobileApplicationVHType"/>
-<EntitySet Name="Technician" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.TechnicianType"/>
-<EntitySet Name="TechnicianActivityDay" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.TechnicianActivityDayType"/>
-<EntitySet Name="UtilizationTrend" EntityType="com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.UtilizationTrendType"/>
+<EntitySet Name="GranularityVH" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.GranularityVHType"/>
+<EntitySet Name="MobileApplicationVH" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.MobileApplicationVHType"/>
+<EntitySet Name="SyncRateTrend" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.SyncRateTrendType"/>
+<EntitySet Name="SyncSession" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.SyncSessionType"/>
+<EntitySet Name="SyncSessionDetail" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.SyncSessionDetailType"/>
+<EntitySet Name="SyncStatusVH" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.SyncStatusVHType"/>
+<EntitySet Name="SyncTypeVH" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.SyncTypeVHType"/>
+<EntitySet Name="Technician" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.TechnicianType"/>
+<EntitySet Name="TechnicianActivityDay" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.TechnicianActivityDayType"/>
+<EntitySet Name="UtilizationTrend" EntityType="com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.UtilizationTrendType"/>
 </EntityContainer>
 <Annotations Target="SAP__self.GranularityVHType/Granularity">
 <Annotation Term="SAP__common.Label" String="Granularity"/>
@@ -165,12 +287,934 @@
 </Record>
 </Annotation>
 </Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/Granularity">
+<Annotation Term="SAP__common.Label" String="Granularity"/>
+<Annotation Term="SAP__common.Text" Path="GranularityText"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_granularityvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncratetrend.granularity'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.FilterDefaultValue" String="D"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/PeriodKey">
+<Annotation Term="SAP__common.Label" String="Period"/>
+<Annotation Term="SAP__common.Text" Path="PeriodLabel"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/MobileApplication">
+<Annotation Term="SAP__common.Label" String="Mobile Application"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncratetrend.mobileapplication'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.Heading" String="Mobile Application"/>
+<Annotation Term="SAP__common.QuickInfo" String="Mobile Application Name"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/SyncType">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+<Annotation Term="SAP__common.Text" Path="SyncTypeText"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_synctypevh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncratetrend.synctype'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.FilterDefaultValue" String="A"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/GranularityText">
+<Annotation Term="SAP__common.Label" String="Granularity"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/PeriodLabel">
+<Annotation Term="SAP__common.Label" String="Period"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/PeriodStartDate">
+<Annotation Term="SAP__common.Label" String="Period Start"/>
+<Annotation Term="SAP__common.QuickInfo" String="Calendar Date"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/PeriodEndDate">
+<Annotation Term="SAP__common.Label" String="Period End"/>
+<Annotation Term="SAP__common.QuickInfo" String="Calendar Date"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/SyncTypeText">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/NumberOfSyncs">
+<Annotation Term="SAP__common.Label" String="Total Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/SuccessfulSyncs">
+<Annotation Term="SAP__common.Label" String="Successful Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/FailedSyncs">
+<Annotation Term="SAP__common.Label" String="Failed Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/InProgressSyncs">
+<Annotation Term="SAP__common.Label" String="In Progress"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/OpenOverOneDaySyncs">
+<Annotation Term="SAP__common.Label" String="Open > 1 Day"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/OpenSyncs">
+<Annotation Term="SAP__common.Label" String="Still Open"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/CompletedSyncs">
+<Annotation Term="SAP__common.Label" String="Completed Syncs"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/TechnicianDays">
+<Annotation Term="SAP__common.Label" String="Technician-Days"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/SyncingTechnicians">
+<Annotation Term="SAP__common.Label" String="Technicians with Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/TechniciansWithFailedSync">
+<Annotation Term="SAP__common.Label" String="Technicians Affected"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/SyncRatePct">
+<Annotation Term="SAP__common.Label" String="Sync Rate (%)"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/FailedSyncRatePct">
+<Annotation Term="SAP__common.Label" String="Failed Sync Rate (%)"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/SyncsPerTechnicianDay">
+<Annotation Term="SAP__common.Label" String="Syncs per Technician-Day"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/TechniciansAffectedPct">
+<Annotation Term="SAP__common.Label" String="Technicians Affected (%)"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/TargetSyncRatePct">
+<Annotation Term="SAP__common.Label" String="Target Sync Rate (%)"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType/SyncRateCriticality">
+<Annotation Term="SAP__common.Label" String="Sync Rate Criticality"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncRateTrendType">
+<Annotation Term="SAP__common.Label" String="Sync Rate Trend"/>
+<Annotation Term="SAP__aggregation.ApplySupported">
+<Record>
+<PropertyValue Property="Transformations">
+<Collection>
+<String>aggregate</String>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="InitialVsDelta">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Initial vs. Delta"/>
+<PropertyValue Property="Description" String="Filter SyncType I and D"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Donut"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>SyncType</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="SyncType"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>NumberOfSyncs</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="NumberOfSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="SyncRate">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Sync Rate vs. Target"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Line"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>PeriodLabel</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="PeriodLabel"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>TargetSyncRatePct</PropertyPath>
+<PropertyPath>SyncRatePct</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="TargetSyncRatePct"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="SyncRatePct"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="SyncTrend">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Sync Trend"/>
+<PropertyValue Property="Description" String="Successful, failed and open syncs (columns), sync rate (line)"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/CombinationDual"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>PeriodLabel</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="PeriodLabel"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>SyncRatePct</PropertyPath>
+<PropertyPath>OpenSyncs</PropertyPath>
+<PropertyPath>FailedSyncs</PropertyPath>
+<PropertyPath>SuccessfulSyncs</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="SyncRatePct"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis2"/>
+</Record>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="OpenSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="FailedSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="SuccessfulSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="FailedSyncs">
+<Record>
+<PropertyValue Property="Value" Path="FailedSyncs"/>
+<PropertyValue Property="Title" String="Failed Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="NumberOfSyncs">
+<Record>
+<PropertyValue Property="Value" Path="NumberOfSyncs"/>
+<PropertyValue Property="Title" String="Total Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="OpenOverOneDaySyncs">
+<Record>
+<PropertyValue Property="Value" Path="OpenOverOneDaySyncs"/>
+<PropertyValue Property="Title" String="Open > 1 Day"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="SyncRatePct">
+<Record>
+<PropertyValue Property="Value" Path="SyncRatePct"/>
+<PropertyValue Property="Title" String="Sync Rate (%)"/>
+<PropertyValue Property="TargetValue" Path="TargetSyncRatePct"/>
+<PropertyValue Property="Criticality" Path="SyncRateCriticality"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="SyncsPerTechnicianDay">
+<Record>
+<PropertyValue Property="Value" Path="SyncsPerTechnicianDay"/>
+<PropertyValue Property="Title" String="Syncs per Technician-Day"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="TechniciansWithFailedSync">
+<Record>
+<PropertyValue Property="Value" Path="TechniciansWithFailedSync"/>
+<PropertyValue Property="Title" String="Technicians Affected"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.HeaderInfo">
+<Record>
+<PropertyValue Property="TypeName" String="Sync Rate Period"/>
+<PropertyValue Property="TypeNamePlural" String="Sync Rate Periods"/>
+<PropertyValue Property="Title">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodLabel"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.LineItem">
+<Collection>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="Granularity"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodLabel"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileApplication"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncType"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodStartDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="PeriodEndDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="NumberOfSyncs"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SuccessfulSyncs"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="FailedSyncs"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="InProgressSyncs"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="OpenOverOneDaySyncs"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="OpenSyncs"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncingTechnicians"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechniciansWithFailedSync"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Criticality" Path="SyncRateCriticality"/>
+<PropertyValue Property="Value" Path="SyncRatePct"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="FailedSyncRatePct"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncsPerTechnicianDay"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechniciansAffectedPct"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__UI.PresentationVariant">
+<Record>
+<PropertyValue Property="SortOrder">
+<Collection>
+<Record Type="SAP__common.SortOrderType">
+<PropertyValue Property="Property" PropertyPath="PeriodKey"/>
+<PropertyValue Property="Descending" Bool="false"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Visualizations">
+<Collection>
+<AnnotationPath>@SAP__UI.LineItem</AnnotationPath>
+<AnnotationPath>@SAP__UI.Chart#SyncTrend</AnnotationPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.SelectionFields">
+<Collection>
+<PropertyPath>Granularity</PropertyPath>
+<PropertyPath>MobileApplication</PropertyPath>
+<PropertyPath>SyncType</PropertyPath>
+<PropertyPath>PeriodStartDate</PropertyPath>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="NumberOfSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="SuccessfulSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="FailedSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="InProgressSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="OpenOverOneDaySyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="OpenSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="CompletedSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="TechnicianDays" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="SyncingTechnicians" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="TechniciansWithFailedSync" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="SyncRatePct" String="Edm.Decimal"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="FailedSyncRatePct" String="Edm.Decimal"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="SyncsPerTechnicianDay" String="Edm.Decimal"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="TechniciansAffectedPct" String="Edm.Decimal"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="TargetSyncRatePct" String="Edm.Decimal"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/SyncRateTrend">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.FilterRestrictions">
+<Record>
+<PropertyValue Property="Filterable" Bool="true"/>
+<PropertyValue Property="FilterExpressionRestrictions">
+<Collection>
+<Record>
+<PropertyValue Property="Property" PropertyPath="Granularity"/>
+<PropertyValue Property="AllowedExpressions" String="SingleValue"/>
+</Record>
+<Record>
+<PropertyValue Property="Property" PropertyPath="SyncType"/>
+<PropertyValue Property="AllowedExpressions" String="SingleValue"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="RequiredProperties">
+<Collection>
+<PropertyPath>Granularity</PropertyPath>
+<PropertyPath>SyncType</PropertyPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncSessionInternal">
+<Annotation Term="SAP__common.Label" String="Sync Session"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="Session GUID"/>
+<Annotation Term="SAP__common.QuickInfo" String="Session GUID"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/MobileUserInternal">
+<Annotation Term="SAP__common.Label" String="Technician (Internal)"/>
+<Annotation Term="SAP__common.Text" Path="TechnicianName"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_c_technician/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsession.mobileuserinternal'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.Heading" String="User GUID"/>
+<Annotation Term="SAP__common.QuickInfo" String="User GUID"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/MobileUser">
+<Annotation Term="SAP__common.Label" String="User"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.Heading" String="User Name"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Name"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/TechnicianName">
+<Annotation Term="SAP__common.Label" String="Technician"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Description"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/MobileApplication">
+<Annotation Term="SAP__common.Label" String="Mobile Application"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsession.mobileapplication'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.Heading" String="Mobile Application"/>
+<Annotation Term="SAP__common.QuickInfo" String="Mobile Application Name"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncDate">
+<Annotation Term="SAP__common.Label" String="Sync Date"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncEndDate">
+<Annotation Term="SAP__common.Label" String="Closed On"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/CalendarYearWeek">
+<Annotation Term="SAP__common.Label" String="Year / Week"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Year Week"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/CalendarYearMonth">
+<Annotation Term="SAP__common.Label" String="Year / Month"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Year Month"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/CalendarYearQuarter">
+<Annotation Term="SAP__common.Label" String="Year / Quarter"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Year Quarter"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/CalendarYear">
+<Annotation Term="SAP__common.Label" String="Year"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Calendar Year"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/WeekDay">
+<Annotation Term="SAP__common.Label" String="Weekday"/>
+<Annotation Term="SAP__common.Text" Path="WeekDayName"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__common.QuickInfo" String="Week Day"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/WeekDayName">
+<Annotation Term="SAP__common.Label" String="Weekday"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="Short Description"/>
+<Annotation Term="SAP__common.QuickInfo" String="Short Text for Fixed Values"/>
+<Annotation Term="SAP__common.DocumentationRef" String="urn:sap-com:documentation:key?=type=DE&id=VAL_TEXT"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncType">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+<Annotation Term="SAP__common.Text" Path="SyncTypeText"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_synctypevh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsession.synctype'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncTypeText">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncStatus">
+<Annotation Term="SAP__common.Label" String="Sync Status"/>
+<Annotation Term="SAP__common.Text" Path="SyncStatusText"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_syncstatusvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsession.syncstatus'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncStatusText">
+<Annotation Term="SAP__common.Label" String="Sync Status"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SyncStatusCriticality">
+<Annotation Term="SAP__common.Label" String="Status Criticality"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/NumberOfSyncs">
+<Annotation Term="SAP__common.Label" String="Total Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/SuccessfulSyncs">
+<Annotation Term="SAP__common.Label" String="Successful Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/FailedSyncs">
+<Annotation Term="SAP__common.Label" String="Failed Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/InProgressSyncs">
+<Annotation Term="SAP__common.Label" String="In Progress"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/OpenOverOneDaySyncs">
+<Annotation Term="SAP__common.Label" String="Open > 1 Day"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/OpenSyncs">
+<Annotation Term="SAP__common.Label" String="Still Open"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/CompletedSyncs">
+<Annotation Term="SAP__common.Label" String="Completed Syncs"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/InitialSyncs">
+<Annotation Term="SAP__common.Label" String="Initial Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/DeltaSyncs">
+<Annotation Term="SAP__common.Label" String="Delta Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/Technicians">
+<Annotation Term="SAP__common.Label" String="Technicians"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/ActiveDays">
+<Annotation Term="SAP__common.Label" String="Active Days"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/FirstSyncDate">
+<Annotation Term="SAP__common.Label" String="First Sync Date"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType/LastSyncDate">
+<Annotation Term="SAP__common.Label" String="Last Sync Date"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionType">
+<Annotation Term="SAP__common.Label" String="Synchronizations"/>
+<Annotation Term="SAP__aggregation.ApplySupported">
+<Record>
+<PropertyValue Property="Transformations">
+<Collection>
+<String>aggregate</String>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="TechnicianDailySyncs">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Syncs per Day"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/ColumnStacked"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>SyncDate</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="SyncDate"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>FailedSyncs</PropertyPath>
+<PropertyPath>SuccessfulSyncs</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="FailedSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="SuccessfulSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="FailedByTechnician">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Failed Syncs per Technician"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Bar"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>MobileUserInternal</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="MobileUserInternal"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>FailedSyncs</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="FailedSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="SyncOutcomes">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Sync Outcomes"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Donut"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>SyncStatus</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="SyncStatus"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>NumberOfSyncs</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="NumberOfSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="ActiveDays">
+<Record>
+<PropertyValue Property="Value" Path="ActiveDays"/>
+<PropertyValue Property="Title" String="Active Days"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="DeltaSyncs">
+<Record>
+<PropertyValue Property="Value" Path="DeltaSyncs"/>
+<PropertyValue Property="Title" String="Delta Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="FailedSyncs">
+<Record>
+<PropertyValue Property="Value" Path="FailedSyncs"/>
+<PropertyValue Property="Title" String="Failed Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="InProgressSyncs">
+<Record>
+<PropertyValue Property="Value" Path="InProgressSyncs"/>
+<PropertyValue Property="Title" String="In Progress"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="InitialSyncs">
+<Record>
+<PropertyValue Property="Value" Path="InitialSyncs"/>
+<PropertyValue Property="Title" String="Initial Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="NumberOfSyncs">
+<Record>
+<PropertyValue Property="Value" Path="NumberOfSyncs"/>
+<PropertyValue Property="Title" String="Total Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="OpenOverOneDaySyncs">
+<Record>
+<PropertyValue Property="Value" Path="OpenOverOneDaySyncs"/>
+<PropertyValue Property="Title" String="Open > 1 Day"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="OpenSyncs">
+<Record>
+<PropertyValue Property="Value" Path="OpenSyncs"/>
+<PropertyValue Property="Title" String="Still Open"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="SuccessfulSyncs">
+<Record>
+<PropertyValue Property="Value" Path="SuccessfulSyncs"/>
+<PropertyValue Property="Title" String="Successful Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="Technicians">
+<Record>
+<PropertyValue Property="Value" Path="Technicians"/>
+<PropertyValue Property="Title" String="Technicians"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.HeaderInfo">
+<Record>
+<PropertyValue Property="TypeName" String="Synchronization"/>
+<PropertyValue Property="TypeNamePlural" String="Synchronizations"/>
+<PropertyValue Property="Title">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+</Record>
+</PropertyValue>
+<PropertyValue Property="Description">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncStatusText"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.LineItem">
+<Collection>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileUser"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileApplication"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncType"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Criticality" Path="SyncStatusCriticality"/>
+<PropertyValue Property="Value" Path="SyncStatus"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncEndDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="WeekDay"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__UI.PresentationVariant" Qualifier="TechnicianSyncHealth">
+<Record>
+<PropertyValue Property="SortOrder">
+<Collection>
+<Record Type="SAP__common.SortOrderType">
+<PropertyValue Property="Property" PropertyPath="FailedSyncs"/>
+<PropertyValue Property="Descending" Bool="true"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Visualizations">
+<Collection>
+<AnnotationPath>@SAP__UI.LineItem</AnnotationPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.PresentationVariant">
+<Record>
+<PropertyValue Property="SortOrder">
+<Collection>
+<Record Type="SAP__common.SortOrderType">
+<PropertyValue Property="Property" PropertyPath="SyncDate"/>
+<PropertyValue Property="Descending" Bool="true"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Visualizations">
+<Collection>
+<AnnotationPath>@SAP__UI.LineItem</AnnotationPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.SelectionFields">
+<Collection>
+<PropertyPath>SyncDate</PropertyPath>
+<PropertyPath>MobileApplication</PropertyPath>
+<PropertyPath>SyncType</PropertyPath>
+<PropertyPath>MobileUserInternal</PropertyPath>
+<PropertyPath>SyncStatus</PropertyPath>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="NumberOfSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="SuccessfulSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="FailedSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="InProgressSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="OpenOverOneDaySyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="OpenSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="CompletedSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="InitialSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="DeltaSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="Technicians" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="ActiveDays" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="FirstSyncDate" String="Edm.Date"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="LastSyncDate" String="Edm.Date"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/SyncSession">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
 <Annotations Target="SAP__self.UtilizationTrendType/Granularity">
 <Annotation Term="SAP__common.Label" String="Granularity"/>
 <Annotation Term="SAP__common.Text" Path="GranularityText"/>
 <Annotation Term="SAP__common.ValueListReferences">
 <Collection>
-<String>../../../../srvd_f4/sap/zsat_i_granularityvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_utilizationtrend.granularity'/$metadata</String>
+<String>../../../../srvd_f4/sap/zsat_i_granularityvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_utilizationtrend.granularity'/$metadata</String>
 </Collection>
 </Annotation>
 <Annotation Term="SAP__common.ValueListWithFixedValues"/>
@@ -186,7 +1230,7 @@
 <Annotation Term="SAP__common.IsUpperCase"/>
 <Annotation Term="SAP__common.ValueListReferences">
 <Collection>
-<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_utilizationtrend.mobileapplication'/$metadata</String>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_utilizationtrend.mobileapplication'/$metadata</String>
 </Collection>
 </Annotation>
 <Annotation Term="SAP__common.ValueListWithFixedValues"/>
@@ -518,7 +1562,7 @@
 <Annotation Term="SAP__common.IsUpperCase"/>
 <Annotation Term="SAP__common.ValueListReferences">
 <Collection>
-<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_technician.mobileapplication'/$metadata</String>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_technician.mobileapplication'/$metadata</String>
 </Collection>
 </Annotation>
 <Annotation Term="SAP__common.ValueListWithFixedValues"/>
@@ -757,6 +1801,49 @@
 </Record>
 </Annotation>
 </Annotations>
+<Annotations Target="SAP__self.SyncStatusVHType/SyncStatus">
+<Annotation Term="SAP__common.Label" String="Sync Status"/>
+<Annotation Term="SAP__common.Text" Path="SyncStatusText"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncStatusVHType/SyncStatusText">
+<Annotation Term="SAP__common.Label" String="Sync Status"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncStatusVHType/SyncStatusCriticality">
+<Annotation Term="SAP__common.Label" String="Criticality"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncStatusVHType/SyncStatusSortOrder">
+<Annotation Term="SAP__common.Label" String="Sort Order"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncStatusVHType">
+<Annotation Term="SAP__common.Label" String="SSAM Sync Status (Value Help)"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/SyncStatusVH">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
 <Annotations Target="SAP__self.TechnicianActivityDayType/MobileUserInternal">
 <Annotation Term="SAP__common.Label" String="Technician (Internal)"/>
 <Annotation Term="SAP__common.Text" Path="TechnicianName"/>
@@ -782,7 +1869,7 @@
 <Annotation Term="SAP__common.IsUpperCase"/>
 <Annotation Term="SAP__common.ValueListReferences">
 <Collection>
-<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_utilization_o4-0001';va='com.sap.gateway.srvd.zsat_ui_utilization_o4.v0001.et-zsat_c_techactivityday.mobileapplication'/$metadata</String>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_techactivityday.mobileapplication'/$metadata</String>
 </Collection>
 </Annotation>
 <Annotation Term="SAP__common.ValueListWithFixedValues"/>
@@ -824,7 +1911,7 @@
 <Annotation Term="SAP__UI.Hidden"/>
 <Annotation Term="SAP__common.Heading" String="Short Description"/>
 <Annotation Term="SAP__common.QuickInfo" String="Short Text for Fixed Values"/>
-<Annotation Term="SAP__common.DocumentationRef" String="urn:sap-com:documentation:key?=type=DE&amp;id=VAL_TEXT"/>
+<Annotation Term="SAP__common.DocumentationRef" String="urn:sap-com:documentation:key?=type=DE&id=VAL_TEXT"/>
 </Annotations>
 <Annotations Target="SAP__self.TechnicianActivityDayType/NumberOfSessions">
 <Annotation Term="SAP__common.Label" String="Number of Sessions"/>
@@ -1025,6 +2112,415 @@
 <Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="LastActivityDate" String="Edm.Date"/>
 </Annotations>
 <Annotations Target="SAP__self.Container/TechnicianActivityDay">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.SyncTypeVHType/SyncType">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+<Annotation Term="SAP__common.Text" Path="SyncTypeText"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncTypeVHType/SyncTypeText">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncTypeVHType/SyncTypeSortOrder">
+<Annotation Term="SAP__common.Label" String="Sort Order"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncTypeVHType">
+<Annotation Term="SAP__common.Label" String="SSAM Sync Type (Value Help)"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/SyncTypeVH">
+<Annotation Term="SAP__capabilities.SearchRestrictions">
+<Record>
+<PropertyValue Property="Searchable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.InsertRestrictions">
+<Record>
+<PropertyValue Property="Insertable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.DeleteRestrictions">
+<Record>
+<PropertyValue Property="Deletable" Bool="false"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__capabilities.UpdateRestrictions">
+<Record>
+<PropertyValue Property="Updatable" Bool="false"/>
+<PropertyValue Property="QueryOptions">
+<Record>
+<PropertyValue Property="SelectSupported" Bool="true"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncSessionInternal">
+<Annotation Term="SAP__common.Label" String="Sync Session"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="Session GUID"/>
+<Annotation Term="SAP__common.QuickInfo" String="Session GUID"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/MobileUserInternal">
+<Annotation Term="SAP__common.Label" String="Technician (Internal)"/>
+<Annotation Term="SAP__common.Text" Path="TechnicianName"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_c_technician/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsessiondetail.mobileuserinternal'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.Heading" String="User GUID"/>
+<Annotation Term="SAP__common.QuickInfo" String="User GUID"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/MobileUser">
+<Annotation Term="SAP__common.Label" String="User"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.Heading" String="User Name"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Name"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/TechnicianName">
+<Annotation Term="SAP__common.Label" String="Technician"/>
+<Annotation Term="SAP__common.QuickInfo" String="User Description"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/MobileApplication">
+<Annotation Term="SAP__common.Label" String="Mobile Application"/>
+<Annotation Term="SAP__common.IsUpperCase"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_mobileapplicationvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsessiondetail.mobileapplication'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+<Annotation Term="SAP__common.Heading" String="Mobile Application"/>
+<Annotation Term="SAP__common.QuickInfo" String="Mobile Application Name"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncDate">
+<Annotation Term="SAP__common.Label" String="Sync Date"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/WeekDay">
+<Annotation Term="SAP__common.Label" String="Weekday"/>
+<Annotation Term="SAP__common.Text" Path="WeekDayName"/>
+<Annotation Term="SAP__common.IsDigitSequence"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.QuickInfo" String="Week Day"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/WeekDayName">
+<Annotation Term="SAP__common.Label" String="Weekday"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="Short Description"/>
+<Annotation Term="SAP__common.QuickInfo" String="Short Text for Fixed Values"/>
+<Annotation Term="SAP__common.DocumentationRef" String="urn:sap-com:documentation:key?=type=DE&id=VAL_TEXT"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncStartHour">
+<Annotation Term="SAP__common.Label" String="Start Hour"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncStartDateTime">
+<Annotation Term="SAP__common.Label" String="Started At"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="Creation Time Stamp"/>
+<Annotation Term="SAP__common.QuickInfo" String="Creation timestamp"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncEndDateTime">
+<Annotation Term="SAP__common.Label" String="Ended At"/>
+<Annotation Term="SAP__UI.Hidden"/>
+<Annotation Term="SAP__common.Heading" String="Session Close Time"/>
+<Annotation Term="SAP__common.QuickInfo" String="Session Close Time"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncStartTime">
+<Annotation Term="SAP__common.Label" String="Start Time"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncEndTime">
+<Annotation Term="SAP__common.Label" String="End Time"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncEndDate">
+<Annotation Term="SAP__common.Label" String="Closed On"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncType">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+<Annotation Term="SAP__common.Text" Path="SyncTypeText"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_synctypevh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsessiondetail.synctype'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncTypeText">
+<Annotation Term="SAP__common.Label" String="Sync Type"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncStatus">
+<Annotation Term="SAP__common.Label" String="Sync Status"/>
+<Annotation Term="SAP__common.Text" Path="SyncStatusText"/>
+<Annotation Term="SAP__common.ValueListReferences">
+<Collection>
+<String>../../../../srvd_f4/sap/zsat_i_syncstatusvh/0001;ps='srvd-zsat_ui_analytics_o4-0001';va='com.sap.gateway.srvd.zsat_ui_analytics_o4.v0001.et-zsat_c_syncsessiondetail.syncstatus'/$metadata</String>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__common.ValueListWithFixedValues"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncStatusText">
+<Annotation Term="SAP__common.Label" String="Sync Status"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SyncStatusCriticality">
+<Annotation Term="SAP__common.Label" String="Status Criticality"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/NumberOfSyncs">
+<Annotation Term="SAP__common.Label" String="Total Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/SuccessfulSyncs">
+<Annotation Term="SAP__common.Label" String="Successful Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/FailedSyncs">
+<Annotation Term="SAP__common.Label" String="Failed Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/OpenSyncs">
+<Annotation Term="SAP__common.Label" String="Still Open"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/CompletedSyncs">
+<Annotation Term="SAP__common.Label" String="Completed Syncs"/>
+<Annotation Term="SAP__UI.Hidden"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/InitialSyncs">
+<Annotation Term="SAP__common.Label" String="Initial Syncs"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType/LastSuccessfulSyncDateTime">
+<Annotation Term="SAP__common.Label" String="Last Successful Sync"/>
+<Annotation Term="SAP__common.Heading" String="Session Close Time"/>
+<Annotation Term="SAP__common.QuickInfo" String="Session Close Time"/>
+</Annotations>
+<Annotations Target="SAP__self.SyncSessionDetailType">
+<Annotation Term="SAP__common.Label" String="Sync Session Details"/>
+<Annotation Term="SAP__aggregation.ApplySupported">
+<Record>
+<PropertyValue Property="Transformations">
+<Collection>
+<String>aggregate</String>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="FailuresByHour">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="Failed Syncs by Start Hour"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/Column"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>SyncStartHour</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="SyncStartHour"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>FailedSyncs</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="FailedSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.Chart" Qualifier="WhenSyncsHappen">
+<Record Type="SAP__UI.ChartDefinitionType">
+<PropertyValue Property="Title" String="When Syncs Happen"/>
+<PropertyValue Property="Description" String="Syncs per weekday and start hour"/>
+<PropertyValue Property="ChartType" EnumMember="SAP__UI.ChartType/HeatMap"/>
+<PropertyValue Property="Dimensions">
+<Collection>
+<PropertyPath>SyncStartHour</PropertyPath>
+<PropertyPath>WeekDay</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="DimensionAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="WeekDay"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category2"/>
+</Record>
+<Record Type="SAP__UI.ChartDimensionAttributeType">
+<PropertyValue Property="Dimension" PropertyPath="SyncStartHour"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartDimensionRoleType/Category"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Measures">
+<Collection>
+<PropertyPath>NumberOfSyncs</PropertyPath>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="MeasureAttributes">
+<Collection>
+<Record Type="SAP__UI.ChartMeasureAttributeType">
+<PropertyValue Property="Measure" PropertyPath="NumberOfSyncs"/>
+<PropertyValue Property="Role" EnumMember="SAP__UI.ChartMeasureRoleType/Axis1"/>
+</Record>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="FailedSyncs">
+<Record>
+<PropertyValue Property="Value" Path="FailedSyncs"/>
+<PropertyValue Property="Title" String="Failed Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="InitialSyncs">
+<Record>
+<PropertyValue Property="Value" Path="InitialSyncs"/>
+<PropertyValue Property="Title" String="Initial Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="LastSuccessfulSyncDateTime">
+<Record>
+<PropertyValue Property="Value" Path="LastSuccessfulSyncDateTime"/>
+<PropertyValue Property="Title" String="Last Successful Sync"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="NumberOfSyncs">
+<Record>
+<PropertyValue Property="Value" Path="NumberOfSyncs"/>
+<PropertyValue Property="Title" String="Total Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="OpenSyncs">
+<Record>
+<PropertyValue Property="Value" Path="OpenSyncs"/>
+<PropertyValue Property="Title" String="Still Open"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.DataPoint" Qualifier="SuccessfulSyncs">
+<Record>
+<PropertyValue Property="Value" Path="SuccessfulSyncs"/>
+<PropertyValue Property="Title" String="Successful Syncs"/>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.HeaderInfo">
+<Record>
+<PropertyValue Property="TypeName" String="Sync Session"/>
+<PropertyValue Property="TypeNamePlural" String="Sync Sessions"/>
+<PropertyValue Property="Title">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+</Record>
+</PropertyValue>
+<PropertyValue Property="Description">
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncStatusText"/>
+</Record>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.LineItem">
+<Collection>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="TechnicianName"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileUser"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncDate"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncStartTime"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncEndTime"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Criticality" Path="SyncStatusCriticality"/>
+<PropertyValue Property="Value" Path="SyncStatus"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/High"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="SyncType"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Medium"/>
+</Record>
+<Record Type="SAP__UI.DataField">
+<PropertyValue Property="Value" Path="MobileApplication"/>
+<Annotation Term="SAP__UI.Importance" EnumMember="SAP__UI.ImportanceType/Low"/>
+</Record>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__UI.PresentationVariant">
+<Record>
+<PropertyValue Property="SortOrder">
+<Collection>
+<Record Type="SAP__common.SortOrderType">
+<PropertyValue Property="Property" PropertyPath="SyncStartDateTime"/>
+<PropertyValue Property="Descending" Bool="true"/>
+</Record>
+</Collection>
+</PropertyValue>
+<PropertyValue Property="Visualizations">
+<Collection>
+<AnnotationPath>@SAP__UI.LineItem</AnnotationPath>
+</Collection>
+</PropertyValue>
+</Record>
+</Annotation>
+<Annotation Term="SAP__UI.SelectionFields">
+<Collection>
+<PropertyPath>SyncDate</PropertyPath>
+<PropertyPath>MobileApplication</PropertyPath>
+<PropertyPath>SyncType</PropertyPath>
+<PropertyPath>MobileUserInternal</PropertyPath>
+<PropertyPath>SyncStatus</PropertyPath>
+</Collection>
+</Annotation>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="NumberOfSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="SuccessfulSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="FailedSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="OpenSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="CompletedSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="InitialSyncs" String="Edm.Int32"/>
+<Annotation Term="SAP__aggregation.CustomAggregate" Qualifier="LastSuccessfulSyncDateTime" String="Edm.DateTimeOffset"/>
+</Annotations>
+<Annotations Target="SAP__self.Container/SyncSessionDetail">
 <Annotation Term="SAP__capabilities.SearchRestrictions">
 <Record>
 <PropertyValue Property="Searchable" Bool="false"/>

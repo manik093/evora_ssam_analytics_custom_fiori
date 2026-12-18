@@ -109,4 +109,50 @@ sap.ui.define([
         assert.strictEqual(a[1], 1.2);
         assert.strictEqual(Math.round((a[0] + a[1]) * 1000) / 1000, 100);
     });
+
+    QUnit.module("SyncRateCalc – technician drill-down");
+
+    QUnit.test("tips: pattern, peak (instead), initial", function (assert) {
+        var pattern = Calc.techTips({ activeDays: 10, failedDays: 5, failed: 12, initial: 0, teamMedian: 1, failedByDay: [] });
+        assert.deepEqual(pattern.map(function (t) { return t.id; }), ["pattern"], "5 of 10 days fail → pattern");
+
+        var peak = Calc.techTips({ activeDays: 10, failedDays: 2, failed: 10, initial: 0, teamMedian: 1,
+            failedByDay: [{ date: D(2026, 12, 14), failed: 6 }, { date: D(2026, 12, 15), failed: 4 }] });
+        assert.deepEqual(peak.map(function (t) { return t.id; }), ["peak"], "one day holds 60 % → peak, not pattern");
+        assert.strictEqual(peak[0].data.n, 6);
+
+        var none = Calc.techTips({ activeDays: 10, failedDays: 3, failed: 10, initial: 2, teamMedian: 0.5,
+            failedByDay: [{ date: D(2026, 12, 14), failed: 4 }, { date: D(2026, 12, 15), failed: 3 }, { date: D(2026, 12, 16), failed: 3 }] });
+        assert.strictEqual(none.length, 0, "top day holds 40 % (< 50 %), initial syncs below 3 → no tip");
+    });
+
+    QUnit.test("tips: many initial syncs needs ≥ 3 and > 2 × team median", function (assert) {
+        var base = { activeDays: 5, failedDays: 0, failed: 0, teamMedian: 1.5, periodDays: 17, failedByDay: [] };
+        assert.strictEqual(Calc.techTips(Object.assign({ initial: 3 }, base)).length, 0, "3 is not > 3");
+        var t = Calc.techTips(Object.assign({ initial: 4 }, base));
+        assert.strictEqual(t[0].id, "initial");
+        assert.strictEqual(t[0].kind, "info");
+        assert.strictEqual(Calc.techTips(Object.assign({ initial: 2 }, base, { teamMedian: 0 })).length, 0, "below 3");
+    });
+
+    QUnit.test("early-morning failure days", function (assert) {
+        var d14 = D(2026, 12, 14), d15 = D(2026, 12, 15), d16 = D(2026, 12, 16);
+        var r = Calc.earlyFailureDays([
+            { date: d14, minutes: 6 * 60, status: "F" }, { date: d14, minutes: 7 * 60, status: "F" },
+            { date: d15, minutes: 6 * 60, status: "F" }, { date: d15, minutes: 8 * 60, status: "F" },
+            { date: d16, minutes: 6 * 60, status: "F" }, { date: d16, minutes: 8 * 60, status: "S" },
+            { date: D(2026, 12, 17), minutes: 7 * 60, status: "F" }
+        ]);
+        assert.deepEqual(r.map(function (d) { return d.getDate(); }), [14, 15], "all failed and ≥ 2 syncs; mixed and single days excluded");
+    });
+
+    QUnit.test("helpers: time, initials, newest version, filter key", function (assert) {
+        assert.strictEqual(Calc.timeMinutes("07:42:11"), 462);
+        assert.strictEqual(Calc.timeHHmm("07:42:11"), "07:42");
+        assert.strictEqual(Calc.timeHHmm(null), "–");
+        assert.strictEqual(Calc.initials("Klaus Weber"), "KW");
+        assert.strictEqual(Calc.initials("Madonna"), "M");
+        assert.strictEqual(Calc.newestVersion(["SAP_SERVICE_ASSET_MANAGER_2310", "SAP_SERVICE_ASSET_MANAGER_2410"]), "SAP_SERVICE_ASSET_MANAGER_2410");
+        assert.strictEqual(Calc.filterKey(D(2026, 12, 1), D(2026, 12, 17), ["A", "B"], "I"), "2026-12-01|2026-12-17|A,B|I");
+    });
 });

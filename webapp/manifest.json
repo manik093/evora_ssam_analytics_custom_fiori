@@ -129,6 +129,11 @@
           "pattern": ":?query:",
           "name": "TechnicianUtilization",
           "target": "TechnicianUtilization"
+        },
+        {
+          "pattern": "sync/technician/{technicianId}:?query:",
+          "name": "syncTechnician",
+          "target": "syncTechnician"
         }
       ],
       "targets": {
@@ -139,6 +144,17 @@
           "options": {
             "settings": {
               "viewName": "evora.ssamanalyticstool.ext.main.view.Main",
+              "contextPath": "/Technician"
+            }
+          }
+        },
+        "syncTechnician": {
+          "type": "Component",
+          "id": "syncTechnician",
+          "name": "sap.fe.core.fpm",
+          "options": {
+            "settings": {
+              "viewName": "evora.ssamanalyticstool.ext.main.view.TechnicianSyncDetail",
               "contextPath": "/Technician"
             }
           }

@@ -314,5 +314,56 @@ sap.ui.define([
             "groupby((MobileApplication),aggregate(SuccessfulSyncs,FailedSyncs,Technicians))");
     };
 
+    /* ---------- technician drill-down (sections 10–12) ---------- */
+
+    /* Filters of the drill-down: one technician, the period and the Sync Type; the application filter does not apply. */
+    SyncRateService.prototype._techFilter = function (f, sId, from, to) {
+        return this._sessionFilter({ syncType: f.syncType, apps: [], techIds: [sId] }, from, to);
+    };
+
+    /* Registration of the technician (KPI 1 entity). Rejects when the technician does not exist. */
+    SyncRateService.prototype.loadTechnicianHeader = function (sId) {
+        var oCtx = this._oModel.bindContext("/Technician(" + this.userLiteral(sId) + ")", undefined, {
+            $select: "MobileUserInternal,MobileUser,TechnicianName,MobileApplication,RegisteredOnDate"
+        });
+        return oCtx.requestObject().then(function (o) { oCtx.destroy(); return o; },
+            function (e) { oCtx.destroy(); throw e; });
+    };
+
+    /*
+     * Figures of one technician: one aggregate over the period, the failed syncs per day (the number of rows is
+     * the number of days with a failed sync) and the last successful sync (date and time).
+     */
+    SyncRateService.prototype.loadTechnicianFigures = function (f, sId, from, to) {
+        var sFilter = this._techFilter(f, sId, from, to);
+        return Promise.all([
+            this._apply("/SyncSession", "filter(" + sFilter + ")/aggregate(NumberOfSyncs,SuccessfulSyncs,FailedSyncs," +
+                "OpenSyncs,OpenOverOneDaySyncs,InitialSyncs,DeltaSyncs,ActiveDays)"),
+            this._apply("/SyncSession", "filter(" + and(sFilter, "FailedSyncs eq 1") + ")/groupby((SyncDate),aggregate(FailedSyncs))"),
+            this._apply("/SyncSessionDetail", "filter(" + and(sFilter, "SyncStatus eq 'S'") + ")/aggregate(LastSuccessfulSyncDateTime)")
+        ]).then(function (r) {
+            return { totals: r[0][0] || {}, failedByDay: r[1], last: r[2][0] ? r[2][0].LastSuccessfulSyncDateTime : null };
+        });
+    };
+
+    /* Section 11: one row per sync of the displayed days (oldest first). */
+    SyncRateService.prototype.loadTimeline = function (f, sId, from, to) {
+        return this._list("/SyncSessionDetail", {
+            $filter: this._techFilter(f, sId, from, to),
+            $select: "SyncSessionInternal,SyncDate,SyncStartTime,SyncStatus,SyncStatusText,SyncType,SyncTypeText",
+            $orderby: "SyncDate,SyncStartTime"
+        }, 5000);
+    };
+
+    /* Section 12 export: all sessions of the current filter, newest first (sType "I" / "D" or empty). */
+    SyncRateService.prototype.loadSessions = function (f, sId, from, to, sType) {
+        var sFilter = and(this._techFilter(f, sId, from, to), sType ? "SyncType eq " + quote(sType) : "");
+        return this._list("/SyncSessionDetail", {
+            $filter: sFilter,
+            $select: "SyncSessionInternal,SyncDate,SyncStartTime,SyncEndTime,SyncStatus,SyncStatusText,SyncStatusCriticality,SyncType,SyncTypeText",
+            $orderby: "SyncDate desc,SyncStartTime desc"
+        });
+    };
+
     return SyncRateService;
 });

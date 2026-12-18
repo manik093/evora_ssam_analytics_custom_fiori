@@ -114,6 +114,61 @@ sap.ui.define([
             this._syncCustom = null;
             this._syncSetFilters("THIS_MONTH", "PREVIOUS");
             this._syncSetupChart();
+            this._syncInitShared();
+        },
+
+        /* ---------- hand-over to / from the technician drill-down ---------- */
+
+        _syncShared: function () {
+            try { return this.getAppComponent().getModel("syncShared"); } catch (e) { return null; }
+        },
+
+        /*
+         * Marks the tab as created, restores the scroll position when the drill-down returns via the main route and
+         * applies filters the drill-down left in "pending" (deep link / reload: the tab did not exist yet).
+         */
+        _syncInitShared: function () {
+            var that = this;
+            var oShared = this._syncShared();
+            if (!oShared) { return; }
+            oShared.setProperty("/mainReady", true);
+
+            try {
+                var oRoute = this.getAppComponent().getRouter().getRoute("TechnicianUtilization");
+                if (oRoute) { oRoute.attachPatternMatched(this._syncOnMainRoute, this); }
+            } catch (e) { /* no router */ }
+
+            var p = oShared.getProperty("/pending");
+            if (!p) { return; }
+            oShared.setProperty("/pending", null);
+            this._syncCustom = { start: p.from, end: p.to };
+            this._syncUi.setProperty("/filter/apps", (p.apps || []).slice());
+            this._syncUi.setProperty("/filter/syncType", p.syncType || "A");
+            this._syncUi.setProperty("/sync/techs/segment", p.seg || "failures");
+            this._syncUi.setProperty("/filter/from", p.from);
+            this._syncUi.setProperty("/filter/to", p.to);
+            this._syncSetFilters("CUSTOM", this._syncUi.getProperty("/filter/compare"));
+            this._syncUi.setProperty("/tab", "syncHealth");
+            /* models and the data source are available once the view renders */
+            var oDelegate = {
+                onAfterRendering: function () {
+                    that.getView().removeEventDelegate(oDelegate);
+                    var oTabs = that.byId("ssamTabs");
+                    if (oTabs) { oTabs.setSelectedKey("syncHealth"); }
+                    if (!that._pSyncStarted) { that._pSyncStarted = that._syncStart(); }
+                }
+            };
+            this.getView().addEventDelegate(oDelegate);
+        },
+
+        /* Back from the drill-down through the main route: scroll position as it was. */
+        _syncOnMainRoute: function () {
+            var oShared = this._syncShared();
+            var iTop = oShared && oShared.getProperty("/scrollTop");
+            if (iTop === null || iTop === undefined) { return; }
+            oShared.setProperty("/scrollTop", null);
+            var oPage = this.byId("ssamPage");
+            setTimeout(function () { if (oPage) { oPage.scrollTo(iTop, 0); } }, 50);
         },
 
         /* Tab switch: remembers the tab (Sync Type field visibility) and loads the Sync Health tab on first open. */
@@ -818,8 +873,8 @@ sap.ui.define([
 
         /*
          * Opens the technician drill-down (route "syncTechnician", sections 10–12) with the filters in the query.
-         * The route is not part of this tab yet; until it exists a toast says so.
-         * Never logs names or IDs.
+         * The technician is identified by MobileUserInternal. The tab's state (list 9, segment, search, target) goes
+         * to the app-level "syncShared" model so the drill-down needs no reload. Never logs names or IDs.
          */
         onSyncTechnicianPress: function (oEvent) {
             /* the link sits inside a navigation row: handle one press only */
@@ -831,13 +886,28 @@ sap.ui.define([
             if (!oCtx) { return; }
             var t = oCtx.getObject();
             var f = this._syncFilter;
+            var oShared = this._syncShared();
             var oRouter = null;
             try { oRouter = this.getAppComponent().getRouter(); } catch (e) { /* no router */ }
-            if (!oRouter || !oRouter.getRoute("syncTechnician")) {
+            if (!oRouter || !oRouter.getRoute("syncTechnician") || this._syncConfig().showTechnicianLevel === false) {
                 MessageToast.show(this._t("sync.drillDownPending"));
                 return;
             }
+            var sSeg = this._syncUi.getProperty("/sync/techs/segment");
             this._syncUi.setProperty("/sync/techs/order", this._syncUi.getProperty("/sync/techs/rows").map(function (r) { return r.id; }));
+            if (oShared) {
+                oShared.setProperty("/techs", {
+                    /* a technician filter narrows list 9 to one row: let the drill-down load the full list */
+                    key: f.hasTechFilter ? "" : Calc.filterKey(f.from, f.to, f.apps, f.syncType),
+                    all: this._syncUi.getProperty("/sync/techs/all"),
+                    segment: sSeg,
+                    search: this._syncUi.getProperty("/sync/techs/search") || ""
+                });
+                oShared.setProperty("/filters", { from: f.from, to: f.to, apps: f.apps, syncType: f.syncType, seg: sSeg });
+                oShared.setProperty("/target", this._syncUi.getProperty("/sync/target"));
+                var oPage = this.byId("ssamPage");
+                oShared.setProperty("/scrollTop", oPage && oPage.getScrollDelegate() ? oPage.getScrollDelegate().getScrollTop() : null);
+            }
             oRouter.navTo("syncTechnician", {
                 technicianId: encodeURIComponent(t.id),
                 query: {
@@ -845,7 +915,7 @@ sap.ui.define([
                     to: PeriodHelper.toEdmDate(f.to),
                     app: f.apps.join(","),
                     type: f.syncType,
-                    seg: this._syncUi.getProperty("/sync/techs/segment")
+                    seg: sSeg
                 }
             });
         },

@@ -642,7 +642,88 @@ sap.ui.define([], function () {
         return worst;
     }
 
+    /* ---------- technician drill-down (sections 10–12) ---------- */
+
+    /* Key that identifies the filter set a list 9 data set was loaded for (shared with the drill-down). */
+    function filterKey(from, to, aApps, sType) {
+        return [isoDate(from), isoDate(to), (aApps || []).join(","), sType || "A"].join("|");
+    }
+
+    /*
+     * Tips row of the drill-down. o = { activeDays, failedDays, failed, initial, teamMedian, periodDays,
+     * failedByDay: [{ date: Date, failed }] }. Returns [{ id: "pattern"|"peak"|"initial", kind, data }]:
+     *   pattern (warning): failed days ÷ active days ≥ 0.5
+     *   peak (warning, instead of pattern): ratio < 0.5 and one day holds ≥ 50 % of the failures
+     *   initial (info): InitialSyncs ≥ 3 and > 2 × team median
+     */
+    function techTips(o) {
+        var tips = [];
+        var ad = num(o.activeDays), fd = num(o.failedDays), failed = num(o.failed);
+        if (ad > 0 && fd > 0 && fd / ad >= 0.5) {
+            tips.push({ id: "pattern", kind: "warning", data: {} });
+        } else if (ad > 0 && fd > 0 && failed > 0) {
+            var top = null;
+            (o.failedByDay || []).forEach(function (r) { if (!top || num(r.failed) > num(top.failed)) { top = r; } });
+            if (top && num(top.failed) / failed >= 0.5) {
+                tips.push({ id: "peak", kind: "warning", data: { date: top.date, n: num(top.failed), total: failed } });
+            }
+        }
+        if (num(o.initial) >= 3 && num(o.initial) > 2 * num(o.teamMedian)) {
+            tips.push({ id: "initial", kind: "info", data: { n: num(o.initial), days: num(o.periodDays) } });
+        }
+        return tips;
+    }
+
+    /*
+     * Timeline finding: days on which every sync before 09:00 failed and there were at least 2 such syncs.
+     * sessions = [{ date: Date, minutes (since midnight), status: "S"|"F"|"R"|"O" }]. Returns sorted Dates.
+     */
+    function earlyFailureDays(aSessions) {
+        var m = {};
+        (aSessions || []).forEach(function (s) {
+            if (s.minutes < 540) {
+                var k = isoDate(s.date);
+                var e = m[k] = m[k] || { date: s.date, n: 0, failed: 0 };
+                e.n++;
+                if (s.status === "F") { e.failed++; }
+            }
+        });
+        return Object.keys(m).filter(function (k) { return m[k].n >= 2 && m[k].n === m[k].failed; })
+            .sort().map(function (k) { return m[k].date; });
+    }
+
+    /* Minutes since midnight of an Edm.TimeOfDay string ("07:42:11"), null when empty. */
+    function timeMinutes(sTime) {
+        if (!sTime) { return null; }
+        var p = String(sTime).split(":");
+        return +p[0] * 60 + (+p[1] || 0);
+    }
+
+    /* "07:42" of an Edm.TimeOfDay string, "–" when empty. */
+    function timeHHmm(sTime) { return sTime ? String(sTime).substring(0, 5) : "–"; }
+
+    /* Initials of a name: first letters of the first and the last word. */
+    function initials(sName) {
+        var a = String(sName || "").trim().split(/\s+/).filter(Boolean);
+        if (!a.length) { return "?"; }
+        return (a[0].charAt(0) + (a.length > 1 ? a[a.length - 1].charAt(0) : "")).toUpperCase();
+    }
+
+    /* "Newest" application of a list of names = highest version number. */
+    function newestVersion(aApps) {
+        var n = null;
+        (aApps || []).forEach(function (a) { if (a && (n === null || compareVersions(a, n) > 0)) { n = a; } });
+        return n;
+    }
+
     return {
+        filterKey: filterKey,
+        techTips: techTips,
+        earlyFailureDays: earlyFailureDays,
+        timeMinutes: timeMinutes,
+        timeHHmm: timeHHmm,
+        initials: initials,
+        newestVersion: newestVersion,
         INSIGHT_RULES: INSIGHT_RULES,
         WARNING_BAND_PP: WARNING_BAND_PP,
         CRITICAL_RATE: CRITICAL_RATE,

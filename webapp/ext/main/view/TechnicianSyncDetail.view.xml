@@ -1,0 +1,181 @@
+<mvc:View
+    controllerName="evora.ssamanalyticstool.ext.main.controller.TechnicianSyncDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:ssam="evora.ssamanalyticstool.control"
+    height="100%">
+
+    <!-- Technician drill-down of the Synchronization Rate tab (sections 10–12), route "syncTechnician".
+         Data lives in the view's "ui" JSON model; logic in controller/TechnicianSyncDetail.controller.js. -->
+    <Page id="syncDetailPage" showHeader="false" class="ssamPage">
+        <content>
+            <VBox class="ssamContent ssamSyncTab">
+
+                <!-- breadcrumb: SSAM Analytics / Synchronization Rate / Technician -->
+                <Breadcrumbs class="ssamDrillCrumbs" currentLocationText="{i18n>sync.crumbTechnician}">
+                    <Link text="{i18n>sync.crumbApp}" press=".onBackToOverview"/>
+                    <Link text="{i18n>sync.pageTitle}" press=".onBackToOverview"/>
+                </Breadcrumbs>
+
+                <HBox class="ssamDrillLayout" alignItems="Start">
+
+                    <!-- master list: the technicians of list 9 (same segment and order) -->
+                    <VBox class="ssamSyncCard ssamMasterCard" busy="{ui>/busy/master}" busyIndicatorDelay="0">
+                        <Title text="{ui>/master/title}" level="H3" titleStyle="H5"/>
+                        <Text text="{ui>/master/subtitle}" class="ssamMuted ssamMasterSubtitle"/>
+                        <List id="syncMasterList" class="ssamMasterList" updateFinished=".onMasterUpdated" mode="SingleSelectMaster" growing="true"
+                              growingThreshold="30" includeItemInSelection="true" showSeparators="Inner"
+                              items="{ui>/master/rows}" selectionChange=".onMasterSelect" noDataText="{i18n>sync.techNoData}">
+                            <CustomListItem selected="{ui>selected}">
+                                <HBox justifyContent="SpaceBetween" alignItems="Center" class="ssamMasterItem">
+                                    <VBox>
+                                        <Text text="{ui>name}" class="ssamMasterName"/>
+                                        <Text text="{ui>sub}" class="ssamMuted"/>
+                                    </VBox>
+                                    <Text text="{ui>rateText}" class="ssamMasterRate">
+                                        <customData>
+                                            <core:CustomData key="health" value="{ui>health}" writeToDom="true"/>
+                                        </customData>
+                                    </Text>
+                                </HBox>
+                            </CustomListItem>
+                        </List>
+                        <Text text="{ui>/master/footer}" class="ssamMuted ssamFootnote"/>
+                    </VBox>
+
+                    <!-- right side -->
+                    <VBox class="ssamDrillMain" renderType="Bare">
+
+                        <MessageStrip text="{ui>/error/page}" type="Error" showIcon="true" visible="{= !!${ui>/error/page} }"
+                                      class="ssamDrillStrip"/>
+
+                        <!-- 10 header card -->
+                        <VBox class="ssamSyncCard" busy="{ui>/busy/header}" busyIndicatorDelay="0">
+                            <HBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+                                <HBox alignItems="Center" class="ssamDrillHeadLeft">
+                                    <Avatar initials="{ui>/header/initials}" displaySize="L" class="ssamDrillAvatar">
+                                        <customData>
+                                            <core:CustomData key="health" value="{ui>/header/health}" writeToDom="true"/>
+                                        </customData>
+                                    </Avatar>
+                                    <VBox class="ssamDrillHeadText">
+                                        <Title text="{ui>/header/name}" level="H2" titleStyle="H3"/>
+                                        <Text text="{ui>/header/line}" class="ssamMuted"/>
+                                        <HBox class="ssamDrillTags" wrap="Wrap">
+                                            <ObjectStatus text="{ui>/header/healthText}" state="{ui>/header/healthState}" inverted="true"
+                                                          visible="{= !!${ui>/header/healthText} }"/>
+                                            <ObjectStatus text="{i18n>sync.tagOutdated}" state="Warning" inverted="true"
+                                                          visible="{ui>/header/outdated}"/>
+                                            <ObjectStatus text="{ui>/header/openText}" state="None" inverted="true"
+                                                          visible="{= !!${ui>/header/openText} }"/>
+                                        </HBox>
+                                    </VBox>
+                                </HBox>
+                                <Button text="{i18n>sync.backToOverview}" icon="sap-icon://nav-back" press=".onBackToOverview"/>
+                            </HBox>
+
+                            <!-- six figures -->
+                            <HBox class="ssamFigureRow" wrap="Wrap" items="{ui>/figures}" visible="{= !${ui>/noSyncs} }">
+                                <VBox class="ssamFigure">
+                                    <Text text="{ui>label}" class="ssamFigureLabel"/>
+                                    <Text text="{ui>value}" class="ssamFigureValue">
+                                        <customData>
+                                            <core:CustomData key="state" value="{ui>state}" writeToDom="true"/>
+                                        </customData>
+                                    </Text>
+                                    <Text text="{ui>note}" class="ssamMuted"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+
+                        <!-- empty state: technician without syncs in the period -->
+                        <VBox class="ssamSyncCard" visible="{ui>/noSyncs}">
+                            <IllustratedMessage illustrationType="sapIllus-NoData" illustrationSize="Dot"
+                                                title="{i18n>sync.noData}" enableVerticalResponsiveness="true"/>
+                        </VBox>
+
+                        <VBox renderType="Bare" visible="{= !${ui>/noSyncs} }">
+
+                            <!-- tips row -->
+                            <HBox class="ssamTipRow" wrap="Wrap" items="{ui>/tips}" visible="{= ${ui>/tips}.length > 0 }">
+                                <HBox class="ssamTip">
+                                    <customData>
+                                        <core:CustomData key="kind" value="{ui>kind}" writeToDom="true"/>
+                                    </customData>
+                                    <core:Icon src="{ui>icon}" class="ssamTipIcon"/>
+                                    <VBox>
+                                        <Text text="{ui>title}" class="ssamTipTitle"/>
+                                        <Text text="{ui>body}" class="ssamTipBody"/>
+                                    </VBox>
+                                </HBox>
+                            </HBox>
+
+                            <!-- 11 session timeline -->
+                            <VBox class="ssamSyncCard" busy="{ui>/busy/timeline}" busyIndicatorDelay="0">
+                                <Title text="{i18n>sync.timelineTitle}" level="H3" titleStyle="H5"/>
+                                <Text text="{i18n>sync.timelineSubtitle}" class="ssamMuted ssamCardHead"/>
+                                <MessageStrip text="{ui>/error/timeline}" type="Error" showIcon="true" visible="{= !!${ui>/error/timeline} }"/>
+                                <ssam:SyncTimeline days="{ui>/timeline/days}" sessions="{ui>/timeline/sessions}" todayText="{i18n>sync.today}"/>
+                                <Text text="{ui>/timeline/note}" class="ssamMuted" visible="{= !!${ui>/timeline/note} }"/>
+                                <HBox class="ssamChartLegend" wrap="Wrap" alignItems="Center">
+                                    <HBox class="ssamLegendItem" alignItems="Center">
+                                        <core:HTML content="&lt;span class='ssamTlDot' style='background:rgb(88,153,218)'&gt;&lt;/span&gt;"/>
+                                        <Text text="{i18n>sync.successful}"/>
+                                    </HBox>
+                                    <HBox class="ssamLegendItem" alignItems="Center">
+                                        <core:HTML content="&lt;span class='ssamTlCross'&gt;×&lt;/span&gt;"/>
+                                        <Text text="{i18n>sync.failed}"/>
+                                    </HBox>
+                                    <HBox class="ssamLegendItem" alignItems="Center">
+                                        <core:HTML content="&lt;span class='ssamTlDot' style='background:rgb(186,195,204)'&gt;&lt;/span&gt;"/>
+                                        <Text text="{i18n>sync.open}"/>
+                                    </HBox>
+                                    <Text text="{ui>/timeline/finding}" class="ssamHeatFinding" visible="{= !!${ui>/timeline/finding} }"/>
+                                </HBox>
+                            </VBox>
+
+                            <!-- 12 sessions -->
+                            <VBox class="ssamSyncCard" busyIndicatorDelay="0" busy="{ui>/busy/sessions}">
+                                <MessageStrip text="{ui>/error/sessions}" type="Error" showIcon="true" visible="{= !!${ui>/error/sessions} }"/>
+                                <Table id="syncSessionsTable" growing="true" growingThreshold="50" sticky="ColumnHeaders"
+                                       backgroundDesign="Transparent" noDataText="{i18n>sync.noData}"
+                                       updateFinished=".onSessionsUpdated">
+                                    <headerToolbar>
+                                        <OverflowToolbar style="Clear">
+                                            <Title text="{ui>/sessions/title}" level="H3" titleStyle="H5"/>
+                                            <ToolbarSpacer/>
+                                            <SegmentedButton selectedKey="{ui>/sessions/type}" selectionChange=".onSessionsType">
+                                                <items>
+                                                    <SegmentedButtonItem key="all" text="{= ${i18n>sync.segAll} + ' (' + ${ui>/sessions/counts/all} + ')' }"/>
+                                                    <SegmentedButtonItem key="I" text="{= ${i18n>sync.initial} + ' (' + ${ui>/sessions/counts/initial} + ')' }"/>
+                                                    <SegmentedButtonItem key="D" text="{= ${i18n>sync.delta} + ' (' + ${ui>/sessions/counts/delta} + ')' }"/>
+                                                </items>
+                                            </SegmentedButton>
+                                            <Button text="{i18n>xtit.tableExport}" icon="sap-icon://excel-attachment" type="Transparent"
+                                                    press=".onSessionsExport"/>
+                                        </OverflowToolbar>
+                                    </headerToolbar>
+                                    <columns>
+                                        <Column width="18%"><Text text="{i18n>sync.colDate}"/></Column>
+                                        <Column width="18%"><Text text="{i18n>sync.colStart}"/></Column>
+                                        <Column width="18%"><Text text="{i18n>sync.colEnd}"/></Column>
+                                        <Column width="24%"><Text text="{i18n>sync.colResult}"/></Column>
+                                        <Column width="22%"><Text text="{i18n>sync.colSyncType}"/></Column>
+                                    </columns>
+                                </Table>
+                                <Text text="{ui>/sessions/footer}" class="ssamMuted ssamFootnote"/>
+                            </VBox>
+
+                            <!-- information strip -->
+                            <HBox class="ssamInfoStrip" alignItems="Start">
+                                <core:Icon src="sap-icon://message-information" class="ssamInsightIcon"/>
+                                <Text text="{ui>/infoStrip}"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>
