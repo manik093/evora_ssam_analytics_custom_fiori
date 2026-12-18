@@ -72,7 +72,8 @@
         "sap.uxap": {},
         "sap.ui.export": {
           "lazy": true
-        }
+        },
+        "sap.suite.ui.microchart": {}
       }
     },
     "contentDensities": {
@@ -152,6 +153,10 @@
           "regularRatio": 0.25
         },
         "staleSyncDays": 30
+      },
+      "showTechnicianLevel": true,
+      "syncRate": {
+        "fallbackTargetPct": 98
       }
     }
   },

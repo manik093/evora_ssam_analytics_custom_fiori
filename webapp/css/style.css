@@ -54,3 +54,133 @@
 .ssamLegendCompact .sapMText { font-size: 0.8125rem; }
 .ssamLegendCompact .ssamMuted { font-size: 0.75rem; }
 .ssamLegendCompact .ssamLegendRow { padding: 0.125rem 0; }
+
+/* ==========================================================================
+   Sync Health tab – Synchronization Rate (KPI 2)
+   Designed at 1440 px: 16 px gaps between cards, 12 px between tiles; rows wrap below 1100 px.
+   ========================================================================== */
+.ssamSyncTab { --ssamText: rgb(19,30,41); --ssamMutedText: rgb(85,107,130); }
+.ssamSyncHeader { margin: 0.5rem 0 0; }
+.ssamSyncSection { margin: 0 0 1rem; }
+
+/* card */
+.ssamSyncCard {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 2px rgba(34,53,72,.2), 0 2px 4px rgba(34,53,72,.2);
+    padding: 16px 20px;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+}
+.ssamCardHead { margin-bottom: 0.5rem; }
+.ssamSyncSegment { margin-left: auto; }
+
+/* rows: 4 (2/3) | 5+6 stacked (1/3); 7 | 8 (1:1) */
+.ssamSyncRow { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.ssamSyncRow > .ssamSyncCard { margin-bottom: 0; }
+.ssamSyncTrendCard { flex: 2 1 640px; min-width: 0; }
+.ssamSyncStack { flex: 1 1 400px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ssamSyncStack > .ssamSyncCard { margin-bottom: 0; }
+.ssamSyncHalf { flex: 1 1 520px; min-width: 0; }
+@media (max-width: 1100px) {
+    .ssamSyncTrendCard, .ssamSyncStack, .ssamSyncHalf { flex-basis: 100%; }
+}
+
+/* section 2: insight cards */
+.ssamInsightRow { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 0.5rem; }
+.ssamInsight { flex: 1 1 300px; min-width: 300px; border-radius: 12px; padding: 12px 14px; box-sizing: border-box; }
+.ssamInsight[data-kind="warning"] { background: rgb(255,248,214); }
+.ssamInsight[data-kind="info"] { background: rgb(235,248,255); }
+.ssamInsight[data-kind="warning"] .ssamInsightIcon { color: rgb(133,84,0); }
+.ssamInsight[data-kind="info"] .ssamInsightIcon { color: rgb(0,84,166); }
+.ssamInsightIcon { margin: 2px 10px 0 0; font-size: 1rem; }
+.sapMText.ssamInsightTitle { font-size: 14px; font-weight: bold; color: var(--ssamText); }
+.sapMText.ssamInsightBody { font-size: 13px; color: var(--ssamText); margin-top: 2px; }
+.ssamInsightLink { font-size: 13px; margin-top: 2px; }
+
+/* section 3: tiles */
+.ssamSyncTiles { display: flex; flex-wrap: wrap; gap: 12px; }
+.ssamSyncTile {
+    flex: 1 1 190px; min-width: 190px; box-sizing: border-box;
+    background: #fff; border-radius: 12px; padding: 16px 20px;
+    box-shadow: 0 0 2px rgba(34,53,72,.2), 0 2px 4px rgba(34,53,72,.2);
+}
+.ssamSyncTile.ssamSyncTileWide { flex: 2 1 392px; min-width: 340px; }
+.sapMText.ssamTileTitle { font-size: 14px; font-weight: bold; color: var(--ssamText); }
+.sapMText.ssamTileSubtitle { font-size: 12px; color: var(--ssamMutedText); }
+.sapMText.ssamTileValue { font-size: 34px; line-height: 42px; margin-top: 12px; color: var(--ssamText); }
+.sapMText.ssamTileUnit { font-size: 13px; color: var(--ssamMutedText); margin-left: 4px; }
+.ssamCmpLine .sapMObjStatusText { font-size: 12px; font-weight: bold; }
+.ssamRingRow { margin-top: 8px; gap: 16px; }
+.ssamRingSide { gap: 6px; }
+.ssamGapLine { font-size: 13px; color: var(--ssamText); }
+
+/* RateRing / Donut controls */
+.ssamRateRing, .ssamDonut { position: relative; width: 132px; height: 132px; flex: 0 0 132px; }
+.ssamRateRing svg, .ssamDonut svg { display: block; }
+.ssamRingCenter {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; pointer-events: none;
+}
+.ssamRingValue { font-size: 26px; font-weight: bold; color: rgb(19,30,41); line-height: 30px; }
+.ssamRingUnit { font-size: 12px; color: rgb(85,107,130); }
+.ssamTextError { color: rgb(187,0,0) !important; }
+
+/* sections 5 / 6: donut legend */
+.ssamDonutRow { gap: 16px; }
+.ssamDonutLegend { flex: 1 1 180px; min-width: 180px; }
+.ssamDonutLegendRow { padding: 3px 0; font-size: 13px; }
+.ssamDonutLegendLabel { flex: 1 1 auto; }
+.sapMText.ssamDonutLegendCount { font-weight: bold; text-align: right; margin-left: 8px; }
+.sapMText.ssamDonutLegendShare { width: 46px; text-align: right; color: rgb(85,107,130); margin-left: 8px; }
+.ssamRateBlock { border-top: 1px solid rgb(229,233,237); margin-top: 6px; padding-top: 6px; font-size: 13px; }
+.ssamTealCallout {
+    display: block; background: rgb(230,244,242); color: rgb(30,60,58); font-size: 12px;
+    border-radius: 8px; padding: 8px 10px; margin: 10px 0 4px;
+}
+
+/* section 4: custom legend */
+.ssamChartLegend { gap: 16px; margin-top: 6px; font-size: 12px; }
+.ssamLegendItem { gap: 6px; }
+
+/* section 7: calendar heatmap */
+.ssamCalRow { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.ssamCalGrid { display: grid; grid-template-columns: 28px repeat(12, 18px); gap: 4px; align-items: center; }
+.ssamCalLbl { font-size: 11px; color: rgb(85,107,130); }
+.ssamCalMonth { font-size: 11px; color: rgb(85,107,130); white-space: nowrap; overflow: visible; }
+.ssamCalCell { display: inline-block; width: 18px; height: 18px; border-radius: 3px; box-sizing: border-box; }
+.ssamCal-b1 { background: rgb(0,84,166); }
+.ssamCal-b2 { background: rgb(110,170,226); }
+.ssamCal-b3 { background: rgb(246,190,92); }
+.ssamCal-b4 { background: rgb(200,72,16); }
+.ssamCal-none { background: rgb(244,245,246); }
+.ssamCal-future { background: #fff; border: 1px solid rgb(214,219,224); }
+.ssamCalMarker { font-size: 10px; color: rgb(19,30,41); text-align: center; cursor: default; }
+.ssamCalMarkerTexts { font-size: 11px; color: rgb(19,30,41); margin-top: 4px; }
+.ssamCalLegend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: rgb(85,107,130); margin-top: 10px; align-items: center; }
+.ssamCalLegend span { display: inline-flex; align-items: center; gap: 4px; }
+.ssamCalLegend .ssamCalCell, .ssamCalLegend .ssamHeatCell { width: 12px; height: 12px; }
+.ssamCalFacts { flex: 1 1 200px; min-width: 200px; }
+.ssamFact { margin-bottom: 12px; }
+.sapMText.ssamFactValue { font-size: 16px; font-weight: bold; color: rgb(19,30,41); }
+
+/* section 8: weekday × hour heatmap (cell height chosen to end level with section 7) */
+.ssamHeatGrid { display: grid; grid-template-columns: 32px repeat(24, minmax(0, 1fr)); gap: 3px; }
+.ssamHeatCell { display: inline-block; height: 29px; border-radius: 3px; }
+.ssamHeatGrid .ssamHeatCell { width: 100%; }
+.ssamHeatGrid .ssamCalLbl { align-self: center; }
+.ssamHeatHour { font-size: 10px; color: rgb(85,107,130); white-space: nowrap; overflow: visible; }
+.ssamHeat-v0, .ssamHeat-f0 { background: rgb(244,245,246); }
+.ssamHeat-v1 { background: rgb(209,232,250); }
+.ssamHeat-v2 { background: rgb(140,190,235); }
+.ssamHeat-v3 { background: rgb(60,130,210); }
+.ssamHeat-v4 { background: rgb(0,72,150); }
+.ssamHeat-f1 { background: rgb(254,236,210); }
+.ssamHeat-f2 { background: rgb(250,196,130); }
+.ssamHeat-f3 { background: rgb(232,116,59); }
+.ssamHeat-f4 { background: rgb(176,52,0); }
+.ssamHeatFinding { font-size: 12px; font-weight: bold; color: rgb(19,30,41); margin-top: 6px; }
+
+/* section 9: technician list */
+.ssamStrongLink { font-weight: bold; }
+.sapMText.ssamRateNum { width: 44px; font-weight: bold; flex: 0 0 44px; }

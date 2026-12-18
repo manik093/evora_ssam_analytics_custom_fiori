@@ -1,0 +1,28 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <!-- Section 2: Sync Insights – up to four rule-based finding cards (texts built in the controller) -->
+    <VBox id="syncInsightsSection" class="ssamSyncSection" busy="{ui>/sync/busy/insights}" busyIndicatorDelay="0">
+        <Title text="{i18n>sync.insightsTitle}" level="H3" titleStyle="H5"/>
+        <Text text="{i18n>sync.insightsSubtitle}" class="ssamMuted"/>
+        <HBox wrap="Wrap" renderType="Bare" class="ssamInsightRow" items="{ui>/sync/insights}">
+            <VBox class="ssamInsight">
+                <customData>
+                    <core:CustomData key="kind" value="{ui>kind}" writeToDom="true"/>
+                </customData>
+                <HBox alignItems="Start">
+                    <core:Icon src="{= ${ui>kind} === 'warning' ? 'sap-icon://warning' : 'sap-icon://message-information' }"
+                               class="ssamInsightIcon"/>
+                    <VBox>
+                        <Text text="{ui>title}" class="ssamInsightTitle"/>
+                        <Text text="{ui>body}" class="ssamInsightBody"/>
+                        <Link text="{ui>linkText}" visible="{= !!${ui>link} }" press=".onSyncInsightLink"
+                              class="ssamInsightLink"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </HBox>
+    </VBox>
+
+</core:FragmentDefinition>

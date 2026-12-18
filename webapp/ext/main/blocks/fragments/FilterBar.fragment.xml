@@ -39,6 +39,15 @@
             </MultiComboBox>
         </VBox>
 
+        <!-- 3a Sync Type (Synchronization Rate tab only: shown when the ui model's /tab is "syncHealth") -->
+        <VBox class="ssamFilter" visible="{= ${ui>/tab} === 'syncHealth' }">
+            <Label text="{i18n>sync.filterSyncType}" labelFor="fSyncType"/>
+            <Select id="fSyncType" width="8.125rem" selectedKey="{ui>/filter/syncType}"
+                    items="{path: 'ui>/syncTypes', templateShareable: false}">
+                <core:Item key="{ui>SyncType}" text="{ui>SyncTypeText}"/>
+            </Select>
+        </VBox>
+
         <!-- 4 Technician -->
         <VBox class="ssamFilter">
             <Label text="{i18n>xtit.filterTechnician}" labelFor="fTech"/>

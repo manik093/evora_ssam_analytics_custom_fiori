@@ -1,0 +1,84 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:mc="sap.suite.ui.microchart">
+
+    <!-- Section 9: Technician Sync Health – one row per technician who synced in the period.
+         Hidden with the app setting sap.ui5/config/showTechnicianLevel = false (personal data). -->
+    <VBox id="syncTechCard" class="ssamSyncCard" busy="{ui>/sync/busy/techs}" busyIndicatorDelay="0"
+          visible="{ui>/sync/showTechLevel}">
+        <MessageStrip text="{ui>/sync/error/techs}" type="Error" showIcon="true" visible="{= !!${ui>/sync/error/techs} }"/>
+        <Table id="syncTechTable" items="{ui>/sync/techs/rows}" growing="true" growingThreshold="20"
+               sticky="ColumnHeaders" backgroundDesign="Transparent" noDataText="{i18n>sync.techNoData}"
+               updateFinished=".onSyncTechTableUpdated">
+            <headerToolbar>
+                <OverflowToolbar style="Clear">
+                    <Title text="{ui>/sync/techs/title}" level="H3" titleStyle="H5"/>
+                    <ToolbarSpacer/>
+                    <SegmentedButton selectedKey="{ui>/sync/techs/segment}" selectionChange=".onSyncTechFilter">
+                        <items>
+                            <SegmentedButtonItem key="all" text="{= ${i18n>sync.segAll} + ' (' + ${ui>/sync/techs/counts/all} + ')' }"/>
+                            <SegmentedButtonItem key="failures" text="{= ${i18n>sync.segFailures} + ' (' + ${ui>/sync/techs/counts/failures} + ')' }"/>
+                            <SegmentedButtonItem key="below" text="{= ${i18n>sync.segBelow} + ' (' + ${ui>/sync/techs/counts/below} + ')' }"/>
+                            <SegmentedButtonItem key="open" text="{= ${i18n>sync.segOpen} + ' (' + ${ui>/sync/techs/counts/open} + ')' }"/>
+                        </items>
+                    </SegmentedButton>
+                    <SearchField width="170px" placeholder="{i18n>xtit.tableSearchPlaceholder}" value="{ui>/sync/techs/search}"
+                                 liveChange=".onSyncTechFilter"/>
+                    <Button text="{i18n>xtit.tableExport}" icon="sap-icon://excel-attachment" type="Transparent"
+                            press=".onSyncTechExport"/>
+                </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+                <Column width="14%"><Text text="{i18n>sync.colTechnician}"/></Column>
+                <Column width="10%"><Text text="{i18n>sync.colHealth}"/></Column>
+                <Column width="17%"><Text text="{i18n>sync.colRate}"/></Column>
+                <Column width="6%" hAlign="End"><Text text="{i18n>sync.colSyncs}"/></Column>
+                <Column width="6%" hAlign="End"><Text text="{i18n>sync.colFailed}"/></Column>
+                <Column width="9%" hAlign="End"><Text text="{i18n>sync.colInitial}"/></Column>
+                <Column width="6%" hAlign="End"><Text text="{i18n>sync.colOpen}"/></Column>
+                <Column width="11%" minScreenWidth="1024px" demandPopin="true"><Text text="{i18n>sync.colDailyRate}"/></Column>
+                <Column width="13%" minScreenWidth="1024px" demandPopin="true"><Text text="{i18n>sync.colLastSuccessful}"/></Column>
+                <Column width="8%" minScreenWidth="1024px" demandPopin="true"><Text text="{i18n>sync.colVersion}"/></Column>
+            </columns>
+            <items>
+                <ColumnListItem type="Navigation" press=".onSyncTechnicianPress">
+                    <cells>
+                        <VBox>
+                            <Link text="{ui>name}" press=".onSyncTechnicianPress" class="ssamStrongLink"/>
+                            <Text text="{ui>user}" class="ssamMuted"/>
+                        </VBox>
+                        <ObjectStatus text="{ui>healthText}" state="{ui>healthState}" inverted="true"/>
+                        <HBox alignItems="Center">
+                            <Text text="{ui>rateText}" class="ssamRateNum"/>
+                            <mc:BulletMicroChart size="Responsive" width="110px" height="1.5rem" minValue="50" maxValue="100"
+                                                 targetValue="{ui>/sync/target}" showActualValue="false" showTargetValue="false"
+                                                 showValueMarker="false" visible="{= ${ui>rate} !== null }">
+                                <mc:actual>
+                                    <mc:BulletMicroChartData value="{ui>rateBar}" color="{ui>rateColor}"/>
+                                </mc:actual>
+                            </mc:BulletMicroChart>
+                        </HBox>
+                        <Text text="{ui>syncsText}"/>
+                        <ObjectNumber number="{ui>failed}" emphasized="{= ${ui>failed} > 0 }"
+                                      state="{= ${ui>failed} > 0 ? 'Error' : 'None' }"/>
+                        <Text text="{= ${ui>initial} > 0 ? String(${ui>initial}) : '–' }"/>
+                        <Text text="{= ${ui>open} > 0 ? String(${ui>open}) : '–' }"/>
+                        <mc:LineMicroChart width="96px" height="26px" size="Responsive" threshold="{ui>/sync/target}"
+                                           minYValue="50" maxYValue="100" color="rgb(232,116,59)" showThresholdLine="true"
+                                           showTopLabels="false" showBottomLabels="false" showPoints="false"
+                                           points="{path: 'ui>sparkPoints', templateShareable: false}">
+                            <mc:points>
+                                <mc:LineMicroChartPoint x="{ui>x}" y="{ui>y}"/>
+                            </mc:points>
+                        </mc:LineMicroChart>
+                        <Text text="{ui>lastText}"/>
+                        <Text text="{ui>version}"/>
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+        <Text text="{ui>/sync/techs/footer}" class="ssamMuted ssamFootnote"/>
+    </VBox>
+
+</core:FragmentDefinition>

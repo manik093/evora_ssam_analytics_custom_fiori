@@ -1,0 +1,60 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds">
+
+    <!-- Section 4: Sync Trend – stacked columns by result, sync rate line (axis 2) and target reference line -->
+    <VBox class="ssamSyncCard ssamSyncTrendCard" busy="{ui>/sync/busy/trend}" busyIndicatorDelay="0">
+        <HBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+            <VBox class="ssamCardHead">
+                <Title text="{i18n>sync.trendTitle}" level="H3" titleStyle="H5"/>
+                <Text text="{ui>/sync/trend/subtitle}" class="ssamMuted"/>
+            </VBox>
+            <SegmentedButton selectedKey="{ui>/sync/trend/granularity}" selectionChange=".onSyncGranularityChange"
+                             class="ssamSyncSegment">
+                <items>
+                    <SegmentedButtonItem key="D" text="{i18n>sync.granDay}" enabled="{ui>/sync/trend/dayEnabled}"/>
+                    <SegmentedButtonItem key="W" text="{i18n>sync.granWeek}"/>
+                    <SegmentedButtonItem key="M" text="{i18n>sync.granMonth}"/>
+                    <SegmentedButtonItem key="Q" text="{i18n>sync.granQuarter}"/>
+                    <SegmentedButtonItem key="Y" text="{i18n>sync.granYear}"/>
+                </items>
+            </SegmentedButton>
+        </HBox>
+        <MessageStrip text="{ui>/sync/error/trend}" type="Error" showIcon="true" visible="{= !!${ui>/sync/error/trend} }"/>
+        <IllustratedMessage illustrationType="sapIllus-NoData" illustrationSize="Dot" title="{i18n>sync.noData}"
+                            enableDefaultTitleAndDescription="false" visible="{ui>/sync/noData}"/>
+        <viz:VizFrame id="syncTrendChart" vizType="dual_stacked_combination" width="100%" height="360px"
+                      uiConfig="{applicationSet:'fiori'}" visible="{= !${ui>/sync/noData} }">
+            <viz:dataset>
+                <viz.data:FlattenedDataset data="{ui>/sync/trend/rows}">
+                    <viz.data:dimensions>
+                        <viz.data:DimensionDefinition name="Period" value="{ui>label}"/>
+                    </viz.data:dimensions>
+                    <viz.data:measures>
+                        <viz.data:MeasureDefinition name="Successful" value="{ui>successful}"/>
+                        <viz.data:MeasureDefinition name="Failed" value="{ui>failed}"/>
+                        <viz.data:MeasureDefinition name="Still open" value="{ui>open}"/>
+                        <viz.data:MeasureDefinition name="Sync rate (%)" value="{ui>rate}"/>
+                    </viz.data:measures>
+                </viz.data:FlattenedDataset>
+            </viz:dataset>
+            <viz:feeds>
+                <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Successful,Failed,Still open"/>
+                <viz.feeds:FeedItem uid="valueAxis2" type="Measure" values="Sync rate (%)"/>
+                <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Period"/>
+            </viz:feeds>
+        </viz:VizFrame>
+        <!-- custom legend row -->
+        <HBox wrap="Wrap" class="ssamChartLegend" visible="{= !${ui>/sync/noData} }">
+            <HBox alignItems="Center" class="ssamLegendItem"><core:Icon src="sap-icon://color-fill" color="rgb(88,153,218)" size="0.625rem"/><Text text="{i18n>sync.successful}"/></HBox>
+            <HBox alignItems="Center" class="ssamLegendItem"><core:Icon src="sap-icon://color-fill" color="rgb(187,0,0)" size="0.625rem"/><Text text="{i18n>sync.failed}"/></HBox>
+            <HBox alignItems="Center" class="ssamLegendItem"><core:Icon src="sap-icon://color-fill" color="rgb(186,195,204)" size="0.625rem"/><Text text="{i18n>sync.stillOpen}"/></HBox>
+            <HBox alignItems="Center" class="ssamLegendItem"><core:Icon src="sap-icon://line-charts" color="rgb(232,116,59)" size="0.75rem"/><Text text="{i18n>sync.syncRate}"/></HBox>
+            <HBox alignItems="Center" class="ssamLegendItem"><core:Icon src="sap-icon://less" color="rgb(19,30,41)" size="0.75rem"/><Text text="{ui>/sync/trend/targetText}"/></HBox>
+        </HBox>
+    </VBox>
+
+</core:FragmentDefinition>

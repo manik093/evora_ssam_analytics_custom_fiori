@@ -1,0 +1,28 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:ctrl="evora.ssamanalyticstool.control">
+
+    <!-- Section 5: Sync Outcomes – donut of all syncs started in the period by result, legend with count and share -->
+    <VBox class="ssamSyncCard" busy="{ui>/sync/busy/kpi}" busyIndicatorDelay="0">
+        <VBox class="ssamCardHead">
+            <Title text="{i18n>sync.outcomesTitle}" level="H3" titleStyle="H5"/>
+            <Text text="{i18n>sync.outcomesSubtitle}" class="ssamMuted"/>
+        </VBox>
+        <IllustratedMessage illustrationType="sapIllus-NoData" illustrationSize="Dot" title="{i18n>sync.noData}"
+                            enableDefaultTitleAndDescription="false" visible="{ui>/sync/noData}"/>
+        <HBox alignItems="Center" wrap="Wrap" visible="{= !${ui>/sync/noData} }" class="ssamDonutRow">
+            <ctrl:Donut segments="{ui>/sync/outcomes/segments}" centerValue="{ui>/sync/outcomes/centerValue}"
+                        centerLabel="{i18n>sync.unitSyncs}"/>
+            <VBox class="ssamDonutLegend" items="{ui>/sync/outcomes/legend}">
+                <HBox alignItems="Center" class="ssamDonutLegendRow">
+                    <core:Icon src="sap-icon://color-fill" color="{ui>color}" size="0.625rem" class="sapUiTinyMarginEnd"/>
+                    <Text text="{ui>label}" class="ssamDonutLegendLabel"/>
+                    <Text text="{ui>countText}" class="ssamDonutLegendCount"/>
+                    <Text text="{ui>shareText}" class="ssamDonutLegendShare"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </VBox>
+
+</core:FragmentDefinition>

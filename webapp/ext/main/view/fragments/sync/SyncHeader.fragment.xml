@@ -1,0 +1,14 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <!-- Row 1: page title of the Synchronization Rate tab and the as-of stamp -->
+    <HBox justifyContent="SpaceBetween" alignItems="End" wrap="Wrap" class="ssamSyncHeader">
+        <VBox>
+            <Title text="{i18n>sync.pageTitle}" level="H2" titleStyle="H3"/>
+            <Text text="{i18n>sync.pageSubtitle}" class="ssamMuted"/>
+        </VBox>
+        <Text text="{ui>/sync/asOf}" class="ssamMuted"/>
+    </HBox>
+
+</core:FragmentDefinition>

@@ -1,0 +1,24 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <!-- Section 8: When Syncs Happen – weekday × hour heatmap of sync starts, last 4 weeks (CSS grid built in the controller) -->
+    <VBox class="ssamSyncCard ssamSyncHalf" busy="{ui>/sync/busy/hours}" busyIndicatorDelay="0">
+        <HBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+            <VBox class="ssamCardHead">
+                <Title text="{i18n>sync.hoursTitle}" level="H3" titleStyle="H5"/>
+                <Text text="{ui>/sync/hours/subtitle}" tooltip="{i18n>sync.hoursTimeZone}" class="ssamMuted"/>
+            </VBox>
+            <SegmentedButton selectedKey="{ui>/sync/hours/mode}" selectionChange=".onSyncHourMode" class="ssamSyncSegment">
+                <items>
+                    <SegmentedButtonItem key="volume" text="{i18n>sync.hoursVolume}"/>
+                    <SegmentedButtonItem key="failure" text="{i18n>sync.hoursFailureRate}"/>
+                </items>
+            </SegmentedButton>
+        </HBox>
+        <MessageStrip text="{ui>/sync/error/hours}" type="Error" showIcon="true" visible="{= !!${ui>/sync/error/hours} }"/>
+        <!-- 7 × 24 grid and legend (escaped HTML from SyncRateTab._renderHours) -->
+        <core:HTML content="{ui>/sync/hours/html}" preferDOM="false" sanitizeContent="false"/>
+    </VBox>
+
+</core:FragmentDefinition>

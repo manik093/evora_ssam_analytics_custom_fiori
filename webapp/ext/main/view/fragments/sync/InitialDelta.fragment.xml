@@ -1,0 +1,51 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:ctrl="evora.ssamanalyticstool.control">
+
+    <!-- Section 6: Initial vs. Delta – share of each sync type; ignores the Sync Type filter -->
+    <VBox id="syncInitialDeltaCard" class="ssamSyncCard" busy="{ui>/sync/busy/initialDelta}" busyIndicatorDelay="0">
+        <HBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+            <VBox class="ssamCardHead">
+                <Title text="{i18n>sync.initialDeltaTitle}" level="H3" titleStyle="H5"/>
+                <Text text="{i18n>sync.initialDeltaSubtitle}" class="ssamMuted"/>
+            </VBox>
+            <SegmentedButton selectedKey="{ui>/sync/initDelta/mode}" selectionChange=".onSyncInitialDeltaMode"
+                             class="ssamSyncSegment">
+                <items>
+                    <SegmentedButtonItem key="syncs" text="{i18n>sync.modeSyncs}"/>
+                    <SegmentedButtonItem key="successful" text="{i18n>sync.successful}"/>
+                    <SegmentedButtonItem key="failed" text="{i18n>sync.failed}"/>
+                </items>
+            </SegmentedButton>
+        </HBox>
+        <MessageStrip text="{ui>/sync/error/initialDelta}" type="Error" showIcon="true"
+                      visible="{= !!${ui>/sync/error/initialDelta} }"/>
+        <IllustratedMessage illustrationType="sapIllus-NoData" illustrationSize="Dot" title="{i18n>sync.noData}"
+                            enableDefaultTitleAndDescription="false" visible="{ui>/sync/noData}"/>
+        <VBox visible="{= !${ui>/sync/noData} }">
+            <HBox alignItems="Center" wrap="Wrap" class="ssamDonutRow">
+                <ctrl:Donut segments="{ui>/sync/initDelta/segments}" centerValue="{ui>/sync/initDelta/centerValue}"
+                            centerLabel="{ui>/sync/initDelta/centerLabel}"/>
+                <VBox class="ssamDonutLegend">
+                    <VBox items="{ui>/sync/initDelta/legend}">
+                        <HBox alignItems="Center" class="ssamDonutLegendRow">
+                            <core:Icon src="sap-icon://color-fill" color="{ui>color}" size="0.625rem" class="sapUiTinyMarginEnd"/>
+                            <Text text="{ui>label}" class="ssamDonutLegendLabel"/>
+                            <Text text="{ui>countText}" class="ssamDonutLegendCount"/>
+                            <Text text="{ui>shareText}" class="ssamDonutLegendShare"/>
+                        </HBox>
+                    </VBox>
+                    <VBox class="ssamRateBlock">
+                        <Text text="{ui>/sync/initDelta/rateTitle}" class="ssamMuted"/>
+                        <FormattedText htmlText="{ui>/sync/initDelta/rateHtml}"/>
+                    </VBox>
+                </VBox>
+            </HBox>
+            <FormattedText htmlText="{ui>/sync/initDelta/calloutHtml}" class="ssamTealCallout"/>
+            <Text text="{i18n>sync.syncTypeNotApplied}" class="ssamMuted"
+                  visible="{= ${ui>/sync/appliedSyncType} !== 'A' }"/>
+        </VBox>
+    </VBox>
+
+</core:FragmentDefinition>
