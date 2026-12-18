@@ -207,9 +207,15 @@
 /* header card */
 .ssamDrillHeadLeft { gap: 16px; }
 .ssamDrillAvatar { background: rgb(0,100,217) !important; color: #fff !important; }
-.ssamDrillAvatar[data-health="critical"] { background: rgb(187,0,0) !important; }
-.ssamDrillAvatar[data-health="below"] { background: rgb(229,162,0) !important; }
-.ssamDrillAvatar[data-health="healthy"] { background: rgb(37,111,58) !important; }
+.ssamDrillAvatar[data-health="critical"] { background: rgb(255,235,235) !important; color: rgb(187,0,0) !important; }
+.ssamDrillAvatar[data-health="critical"] .sapFAvatarInitials,
+.ssamDrillAvatar[data-health="critical"] .sapMAvatarInitials { color: rgb(187,0,0) !important; }
+.ssamDrillAvatar[data-health="below"] { background: rgb(255,243,184) !important; color: rgb(133,84,0) !important; }
+.ssamDrillAvatar[data-health="below"] .sapFAvatarInitials,
+.ssamDrillAvatar[data-health="below"] .sapMAvatarInitials { color: rgb(133,84,0) !important; }
+.ssamDrillAvatar[data-health="healthy"] { background: rgb(235,245,203) !important; color: rgb(37,111,58) !important; }
+.ssamDrillAvatar[data-health="healthy"] .sapFAvatarInitials,
+.ssamDrillAvatar[data-health="healthy"] .sapMAvatarInitials { color: rgb(37,111,58) !important; }
 .ssamDrillTags { gap: 8px; margin-top: 6px; }
 .ssamFigureRow { gap: 12px 8px; margin-top: 16px; border-top: 1px solid rgb(229,233,237); padding-top: 16px; }
 .ssamFigure { flex: 1 1 140px; min-width: 120px; }
