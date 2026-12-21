@@ -8,9 +8,12 @@
 <!-- Synchronization Rate (KPI 2). Logic: SyncHealth.controller.js, data in the block's "ui" JSON model.
      Rows as in the handover's page structure. -->
 <VBox class="ssamContent ssamSyncTab">
-    <!-- 1 Page title, as-of -->
-    <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.blocks.syncHealth.fragments.SyncHeader" type="XML"/>
 
+    <!-- 1 Page title, as-of -->
+     <HBox justifyContent="End" alignItems="Center" wrap="Wrap" class="ssamSyncHeader">
+       
+        <Text text="{ui>/sync/asOf}" class="ssamMuted"/>
+    </HBox>
     <!-- 1 Filter bar (same as KPI 1, plus Sync Type) -->
     <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.blocks.syncHealth.fragments.FilterBar" type="XML"/>
 
