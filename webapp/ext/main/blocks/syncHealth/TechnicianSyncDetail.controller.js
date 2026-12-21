@@ -59,7 +59,7 @@ sap.ui.define([
         };
     }
 
-    return BaseController.extend("evora.ssamanalyticstool.ext.main.controller.TechnicianSyncDetail", {
+    return BaseController.extend("evora.ssamanalyticstool.ext.main.blocks.syncHealth.TechnicianSyncDetail", {
 
         /* ---------- lifecycle ---------- */
 
@@ -447,15 +447,13 @@ sap.ui.define([
         _bindSessions: function () {
             var that = this;
             var oTable = this.byId("syncSessionsTable");
-            var f = this._f;
-            var bTwoYears = f.from.getFullYear() !== f.to.getFullYear();
-            var oDate = DateFormat.getDateInstance({ pattern: bTwoYears ? "dd MMM yyyy" : "dd MMM" });
+            var oDate = DateFormat.getDateInstance({ pattern: "dd MMM yyyy" });
             if (!this._oSessionTemplate) {
                 this._oSessionTemplate = new ColumnListItem({
                     cells: [
-                        new Text({ text: { path: "analytics>SyncDate", formatter: function (v) { return v ? that._fmtDate(v) : "–"; } } }),
-                        new Text({ text: { path: "analytics>SyncStartTime", formatter: Calc.timeHHmm } }),
-                        new Text({ text: { path: "analytics>SyncEndTime", formatter: Calc.timeHHmm } }),
+                        new Text({ text: { path: "analytics>SyncDate", targetType: "any", formatter: function (v) { return v ? that._fmtDate(v) : "–"; } } }),
+                        new Text({ text: { path: "analytics>SyncStartTime", targetType: "any", formatter: Calc.timeHHmm } }),
+                        new Text({ text: { path: "analytics>SyncEndTime", targetType: "any", formatter: Calc.timeHHmm } }),
                         new ObjectStatus({
                             text: "{analytics>SyncStatusText}", inverted: true,
                             state: { path: "analytics>SyncStatusCriticality", formatter: function (c) {
@@ -483,8 +481,11 @@ sap.ui.define([
         },
 
         _fmtDate: function (sIso) {
+            /* TEMP debug: remove once the date problem is solved */
+            console.log("_fmtDate input:", typeof sIso, JSON.stringify(sIso), "length", String(sIso).length, "parsed:", Calc.parseDate(sIso));
             var d = Calc.parseDate(sIso);
-            return d ? (this._oDateFmt || DateFormat.getDateInstance({ pattern: "dd MMM" })).format(d) : "–";
+            console.log(d,sIso)
+            return d ? (this._oDateFmt || DateFormat.getDateInstance({ pattern: "dd MMM yyyy" })).format(d) : "–";
         },
 
         /* All / Initial / Delta: filters the table on SyncType. */

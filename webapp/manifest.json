@@ -154,7 +154,7 @@
           "name": "sap.fe.core.fpm",
           "options": {
             "settings": {
-              "viewName": "evora.ssamanalyticstool.ext.main.view.TechnicianSyncDetail",
+              "viewName": "evora.ssamanalyticstool.ext.main.blocks.syncHealth.TechnicianSyncDetail",
               "contextPath": "/Technician"
             }
           }
