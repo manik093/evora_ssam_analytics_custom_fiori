@@ -6,11 +6,10 @@ sap.ui.define([
     "sap/ui/core/format/DateFormat",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
-    "sap/viz/ui5/controls/VizTooltip",
     "evora/ssamanalyticstool/model/PeriodHelper",
     "evora/ssamanalyticstool/model/SyncRateCalc",
     "evora/ssamanalyticstool/model/SyncRateService"
-], function (Controller, Component, JSONModel, NumberFormat, DateFormat, MessageBox, MessageToast, VizTooltip, PeriodHelper, Calc, SyncRateService) {
+], function (Controller, Component, JSONModel, NumberFormat, DateFormat, MessageBox, MessageToast, PeriodHelper, Calc, SyncRateService) {
     "use strict";
 
     /*
@@ -188,10 +187,6 @@ sap.ui.define([
         },
 
         onExit: function () {
-            if (this._oTrendTooltip) {
-                this._oTrendTooltip.destroy();
-                this._oTrendTooltip = null;
-            }
             try {
                 var oRoute = this._getAppComponent().getRouter().getRoute("TechnicianUtilization");
                 if (oRoute) { oRoute.detachPatternMatched(this._syncOnMainRoute, this); }
@@ -598,11 +593,6 @@ sap.ui.define([
         _syncSetupChart: function () {
             var oChart = this.byId("syncTrendChart");
             if (!oChart) { return; }
-            /* hover tooltip: the viz property alone is not enough, a VizTooltip has to be connected to the chart */
-            if (!this._oTrendTooltip) {
-                this._oTrendTooltip = new VizTooltip({});
-                this._oTrendTooltip.connect(oChart.getVizUid());
-            }
             oChart.setVizProperties({
                 title: { visible: false },
                 legend: { visible: false },
