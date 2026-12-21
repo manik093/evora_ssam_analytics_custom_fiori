@@ -483,7 +483,12 @@ sap.ui.define([
             var k = Calc.keyFigures(tot, target);
             var bCmp = !!(f.prev && aPrevDays);
             var p = bCmp ? Calc.keyFigures(Calc.sumRows(aPrevDays), target) : null;
-            var sVs = bCmp ? this._t("sync.vs", [PeriodHelper.fmtRange({ start: f.prev.from, end: f.prev.to })]) : "";
+            /* Selected text of the "Compare with" dropdown in the filter bar (e.g. "Previous period"). */
+            var oCompareSelect = this.byId("fCompare");
+            var oCompareItem = oCompareSelect && oCompareSelect.getSelectedItem();
+            var sCompareText = oCompareItem ? oCompareItem.getText() : "";
+            /* Shown in the key figure delta lines instead of the comparison period range. */
+            var sVs = bCmp ? this._t("sync.vs", [sCompareText || PeriodHelper.fmtRange({ start: f.prev.from, end: f.prev.to })]) : "";
 
             m.setProperty("/sync/noData", tot.NumberOfSyncs === 0);
 

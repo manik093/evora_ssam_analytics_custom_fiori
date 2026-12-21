@@ -400,10 +400,15 @@ sap.ui.define([
         },
 
         /*
-         * Short text used in the KPI deltas, naming the compared dates, e.g. "vs. 01 Nov 2026 – 15 Nov 2026".
+         * Short text used in the KPI deltas, naming the selected "Compare with" option, e.g. "vs. Previous period".
          */
         _compareLabel: function (oPrev) {
-            return oPrev ? "vs. " + PeriodHelper.fmtRange({ start: oPrev.from, end: oPrev.to }) : "";
+            /* Selected text of the "Compare with" dropdown in the filter bar (e.g. "Previous period"). */
+            var oCompareSelect = this.byId("fCompare");
+            var oCompareItem = oCompareSelect && oCompareSelect.getSelectedItem();
+            var sCompareText = oCompareItem ? oCompareItem.getText() : "";
+            /* Shown in the key figure delta lines instead of the comparison period range. */
+            return oPrev ? "vs. " + (sCompareText || PeriodHelper.fmtRange({ start: oPrev.from, end: oPrev.to })) : "";
         },
 
         /* ---------- main load ---------- */
