@@ -17,7 +17,7 @@ sap.ui.define([
             this.setModel(new JSONModel({
                 mainReady: false,
                 filters: null,
-                techs: { key: "", all: [], segment: "failures", search: "" },
+                techs: { key: "", all: [], segment: "all", search: "" },
                 target: null,
                 pending: null,
                 scrollTop: null

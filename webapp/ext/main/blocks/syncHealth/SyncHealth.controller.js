@@ -80,7 +80,7 @@ sap.ui.define([
                 rateTitle: "", rateHtml: "", calloutHtml: "" },
             daily: { html: "", facts: {} },
             hours: { mode: "volume", matrix: null, html: "", subtitle: "" },
-            techs: { all: [], rows: [], counts: { all: 0, failures: 0, below: 0, open: 0 }, segment: "failures",
+            techs: { all: [], rows: [], counts: { all: 0, failures: 0, below: 0, open: 0 }, segment: "all",
                 search: "", title: "", footer: "" }
         };
     }
@@ -164,7 +164,7 @@ sap.ui.define([
             this._syncCustom = { start: p.from, end: p.to };
             this._syncUi.setProperty("/filter/apps", (p.apps || []).slice());
             this._syncUi.setProperty("/filter/syncType", p.syncType || "A");
-            this._syncUi.setProperty("/sync/techs/segment", p.seg || "failures");
+            this._syncUi.setProperty("/sync/techs/segment", p.seg || "all");
             this._syncUi.setProperty("/filter/from", p.from);
             this._syncUi.setProperty("/filter/to", p.to);
             this._syncSetFilters("CUSTOM", this._syncUi.getProperty("/filter/compare"));
@@ -827,7 +827,6 @@ sap.ui.define([
             }).sort(Calc.compareTechnicians);
             this._syncUi.setProperty("/sync/techs/all", aRows);
             this._syncUi.setProperty("/sync/techs/counts", Calc.segmentCounts(aRows, target));
-            this._syncUi.setProperty("/sync/techs/title", this._t("sync.techTitle", [aRows.length]));
             this._syncApplyTechFilter();
         },
 
@@ -846,6 +845,7 @@ sap.ui.define([
                 return !q || String(t.name || "").toLowerCase().indexOf(q) > -1 || String(t.user || "").toLowerCase().indexOf(q) > -1;
             });
             m.setProperty("/sync/techs/rows", rows);
+            m.setProperty("/sync/techs/title", this._t("sync.techTitle", [rows.length]));
             this._syncUpdateTechFooter();
         },
 
@@ -858,6 +858,7 @@ sap.ui.define([
             var iTotal = this._syncUi.getProperty("/sync/techs/rows").length;
             var iVisible = oTable ? Math.min(oTable.getItems().length, iTotal) : iTotal;
             this._syncUi.setProperty("/sync/techs/footer", this._t("sync.techFooter", [iVisible, iTotal]));
+            console.log("method trigerred");
         },
 
         onSyncTechExport: function () {
