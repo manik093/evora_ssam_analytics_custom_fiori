@@ -4,15 +4,15 @@
     xmlns:ctrl="evora.ssamanalyticstool.control">
 
     <!-- Section 3: Key figures – Sync Rate ring card (double width) and five tiles -->
-    <VBox class="ssamSyncSection" busy="{ui>/sync/busy/kpi}" busyIndicatorDelay="0">
+    <VBox class="ssamTiles" busy="{ui>/sync/busy/kpi}" busyIndicatorDelay="0">
         <MessageStrip text="{ui>/sync/error/kpi}" type="Error" showIcon="true" visible="{= !!${ui>/sync/error/kpi} }"
                       class="sapUiTinyMarginBottom"/>
-        <HBox wrap="Wrap" renderType="Bare" class="ssamSyncTiles">
+        <HBox wrap="Wrap">
 
             <!-- Sync Rate (ring) -->
-            <VBox class="ssamSyncTile ssamSyncTileWide">
-                <Text text="{i18n>sync.kpiRateTitle}" class="ssamTileTitle"/>
-                <Text text="{i18n>sync.kpiRateSubtitle}" class="ssamTileSubtitle"/>
+            <VBox class="ssamTile ssamTileWide">
+                <Text text="{i18n>sync.kpiRateTitle}" class="ssamStrong"/>
+                <Text text="{i18n>sync.kpiRateSubtitle}" class="ssamMuted"/>
                 <HBox alignItems="Center" class="ssamRingRow">
                     <ctrl:RateRing value="{ui>/sync/kpi/rate}" target="{ui>/sync/target}" unitText="{i18n>sync.unitPercent}"/>
                     <VBox class="ssamRingSide">
@@ -20,80 +20,63 @@
                                       state="{= ${ui>/sync/kpi/onTarget} ? 'Success' : 'Warning' }"
                                       visible="{= ${ui>/sync/kpi/rate} !== null }"/>
                         <ObjectStatus text="{ui>/sync/kpi/rateDeltaText}" state="{ui>/sync/kpi/rateDeltaState}"
-                                      visible="{ui>/sync/kpi/cmp}" class="ssamCmpLine"/>
+                                      visible="{ui>/sync/kpi/cmp}"/>
                         <FormattedText htmlText="{ui>/sync/kpi/gapHtml}" class="ssamGapLine"/>
                     </VBox>
                 </HBox>
             </VBox>
 
             <!-- Total Syncs -->
-            <VBox class="ssamSyncTile" justifyContent="SpaceBetween">
-                <VBox>
-                    <Text text="{i18n>sync.kpiTotalTitle}" class="ssamTileTitle"/>
-                    <Text text="{i18n>sync.kpiTotalSubtitle}" class="ssamTileSubtitle"/>
-                </VBox>
-                <VBox>
-                    <Text text="{ui>/sync/kpi/totalText}" class="ssamTileValue"/>
-                    <ObjectStatus text="{ui>/sync/kpi/totalDeltaText}" state="{ui>/sync/kpi/totalDeltaState}"
-                                  visible="{ui>/sync/kpi/cmp}" class="ssamCmpLine"/>
-                </VBox>
+            <VBox class="ssamTile" >
+              
+                    <Text text="{i18n>sync.kpiTotalTitle}" class="ssamStrong"/>
+                    <Text text="{i18n>sync.kpiTotalSubtitle}" class="ssamMuted sapUiMediumMarginBottom" />
+               
+                <Text text="{ui>/sync/kpi/totalText}" class="ssamKpi"/>
+                <ObjectStatus text="{ui>/sync/kpi/totalDeltaText}" state="{ui>/sync/kpi/totalDeltaState}"
+                                  visible="{ui>/sync/kpi/cmp}"/>
+             
             </VBox>
 
             <!-- Failed Syncs -->
-            <VBox class="ssamSyncTile" justifyContent="SpaceBetween">
-                <VBox>
-                    <Text text="{i18n>sync.kpiFailedTitle}" class="ssamTileTitle"/>
-                    <Text text="{i18n>sync.kpiFailedSubtitle}" class="ssamTileSubtitle"/>
-                </VBox>
-                <VBox>
-                    <Text text="{ui>/sync/kpi/failedText}" class="ssamTileValue"/>
+            <VBox class="ssamTile" >
+                <Text text="{i18n>sync.kpiFailedTitle}" class="ssamStrong"/>
+                    <Text text="{i18n>sync.kpiFailedSubtitle}" class="ssamMuted sapUiMediumMarginBottom"/>
+                    <Text text="{ui>/sync/kpi/failedText}" class="ssamKpi"/>
                     <ObjectStatus text="{ui>/sync/kpi/failedDeltaText}" state="{ui>/sync/kpi/failedDeltaState}"
-                                  visible="{ui>/sync/kpi/cmp}" class="ssamCmpLine"/>
-                </VBox>
+                                  visible="{ui>/sync/kpi/cmp}"/>
             </VBox>
 
             <!-- Technicians Affected -->
-            <VBox class="ssamSyncTile" justifyContent="SpaceBetween">
-                <VBox>
-                    <Text text="{i18n>sync.kpiAffectedTitle}" class="ssamTileTitle"/>
-                    <Text text="{i18n>sync.kpiAffectedSubtitle}" class="ssamTileSubtitle"/>
-                </VBox>
-                <VBox>
+            <VBox class="ssamTile" >
+                <Text text="{i18n>sync.kpiAffectedTitle}" class="ssamStrong"/>
+                    <Text text="{i18n>sync.kpiAffectedSubtitle}" class="ssamMuted sapUiMediumMarginBottom"/>
                     <HBox alignItems="Baseline">
-                        <Text text="{ui>/sync/kpi/affectedText}" class="ssamTileValue"/>
-                        <Text text="{ui>/sync/kpi/affectedOfText}" class="ssamTileUnit"/>
+                        <Text text="{ui>/sync/kpi/affectedText}" class="ssamKpi"/>
+                        <Text text="{ui>/sync/kpi/affectedOfText}" class="ssamKpiSuffix"/>
                     </HBox>
                     <ObjectStatus text="{ui>/sync/kpi/affectedDeltaText}" state="{ui>/sync/kpi/affectedDeltaState}"
-                                  visible="{ui>/sync/kpi/cmp}" class="ssamCmpLine"/>
-                </VBox>
+                                  visible="{ui>/sync/kpi/cmp}"/>
             </VBox>
 
             <!-- Syncs per Technician-Day -->
-            <VBox class="ssamSyncTile" justifyContent="SpaceBetween">
-                <VBox>
-                    <Text text="{i18n>sync.kpiPerDayTitle}" class="ssamTileTitle"/>
-                    <Text text="{i18n>sync.kpiPerDaySubtitle}" class="ssamTileSubtitle"/>
-                </VBox>
-                <VBox>
-                    <Text text="{ui>/sync/kpi/perDayText}" class="ssamTileValue"/>
+            <VBox class="ssamTile">
+                <Text text="{i18n>sync.kpiPerDayTitle}" class="ssamStrong"/>
+                    <Text text="{i18n>sync.kpiPerDaySubtitle}" class="ssamMuted sapUiMediumMarginBottom"/>
+                    <Text text="{ui>/sync/kpi/perDayText}" class="ssamKpi"/>
                     <ObjectStatus text="{ui>/sync/kpi/perDayDeltaText}" state="{ui>/sync/kpi/perDayDeltaState}"
-                                  visible="{ui>/sync/kpi/cmp}" class="ssamCmpLine"/>
-                </VBox>
+                                  visible="{ui>/sync/kpi/cmp}"/>
             </VBox>
 
             <!-- Open > 1 Day -->
-            <VBox class="ssamSyncTile" justifyContent="SpaceBetween">
-                <VBox>
-                    <Text text="{i18n>sync.kpiOpenTitle}" class="ssamTileTitle"/>
-                    <Text text="{i18n>sync.kpiOpenSubtitle}" class="ssamTileSubtitle"/>
-                </VBox>
-                <VBox>
+            <VBox class="ssamTile" >
+                <Text text="{i18n>sync.kpiOpenTitle}" class="ssamStrong"/>
+                    <Text text="{i18n>sync.kpiOpenSubtitle}" class="ssamMuted sapUiMediumMarginBottom"/>
                     <HBox alignItems="Baseline">
-                        <Text text="{ui>/sync/kpi/openText}" class="ssamTileValue"/>
-                        <Text text="{i18n>sync.unitSessions}" class="ssamTileUnit"/>
+                        <Text text="{ui>/sync/kpi/openText}" class="ssamKpi"/>
+                        <Text text="{i18n>sync.unitSessions}" class="ssamKpiSuffix"/>
                     </HBox>
-                    <ObjectStatus text="{ui>/sync/kpi/openNote}" state="{ui>/sync/kpi/openNoteState}" class="ssamCmpLine"/>
-                </VBox>
+                    <ObjectStatus text="{ui>/sync/kpi/openNote}" state="{ui>/sync/kpi/openNoteState}"/>
             </VBox>
         </HBox>
     </VBox>

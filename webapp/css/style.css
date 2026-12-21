@@ -247,3 +247,6 @@
 /* information strip */
 .ssamInfoStrip { background: rgb(235,248,255); color: rgb(19,30,41); font-size: 13px; border-radius: 12px; padding: 12px 14px; gap: 4px; margin-bottom: 16px; }
 .ssamInfoStrip .sapMText { font-size: 13px; }
+
+/* Sync Health key figures reuse the Technical Utilization tile styles (ssamTile / ssamKpi); ring tile is double width */
+.ssamTile.ssamTileWide { flex: 2 1 26rem; }
