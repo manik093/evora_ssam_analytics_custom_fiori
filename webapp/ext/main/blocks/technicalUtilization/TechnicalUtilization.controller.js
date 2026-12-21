@@ -841,7 +841,15 @@ sap.ui.define([
         _setTrendAxisTitles: function () {
             this.byId("trendChart").setVizProperties({
                 valueAxis: { title: { visible: true, text: this._text("xtit.trendAxisActive", [], "Active Technicians") } },
-                valueAxis2: { title: { visible: true, text: this._text("xtit.trendAxisRate", [], "Utilization rate (%)") } }
+                /* same color as the utilization rate line (secondaryValuesColorPalette in _setupCharts) */
+                valueAxis2: {
+                    title: {
+                        visible: true,
+                        text: this._text("xtit.trendAxisRate", [], "Utilization rate (%)"),
+                        applyAxislineColor: false,
+                        style: { color: "#E8743B" }
+                    }
+                }
             });
         },
 

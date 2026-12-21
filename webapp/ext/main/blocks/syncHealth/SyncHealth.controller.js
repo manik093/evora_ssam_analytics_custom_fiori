@@ -6,10 +6,11 @@ sap.ui.define([
     "sap/ui/core/format/DateFormat",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
+    "sap/viz/ui5/controls/VizTooltip",
     "evora/ssamanalyticstool/model/PeriodHelper",
     "evora/ssamanalyticstool/model/SyncRateCalc",
     "evora/ssamanalyticstool/model/SyncRateService"
-], function (Controller, Component, JSONModel, NumberFormat, DateFormat, MessageBox, MessageToast, PeriodHelper, Calc, SyncRateService) {
+], function (Controller, Component, JSONModel, NumberFormat, DateFormat, MessageBox, MessageToast, VizTooltip, PeriodHelper, Calc, SyncRateService) {
     "use strict";
 
     /*
@@ -187,6 +188,10 @@ sap.ui.define([
         },
 
         onExit: function () {
+            if (this._oTrendTooltip) {
+                this._oTrendTooltip.destroy();
+                this._oTrendTooltip = null;
+            }
             try {
                 var oRoute = this._getAppComponent().getRouter().getRoute("TechnicianUtilization");
                 if (oRoute) { oRoute.detachPatternMatched(this._syncOnMainRoute, this); }
@@ -198,6 +203,7 @@ sap.ui.define([
             var that = this;
             var f = this._syncUi.getProperty("/filter");
             this._syncSetFilters(f.periodType, f.compare);   // i18n texts are available now
+            this._syncSetTrendAxisTitles();
             this._syncUi.setProperty("/sync/showTechLevel", this._syncConfig().showTechnicianLevel !== false);
             this._syncService = new SyncRateService(this._syncModel());
             return this._syncService.init()
@@ -579,6 +585,7 @@ sap.ui.define([
                     };
                 });
                 that._syncUi.setProperty("/sync/trend/rows", rows);
+                console.log(rows);
                 that._syncUi.setProperty("/sync/trend/subtitle", that._t("sync.trendSubtitle",
                     [that._t("sync.unit_" + g), dec1(target)]));
                 that._syncUi.setProperty("/sync/trend/targetText", that._t("sync.targetLabel", [dec1(target)]));
@@ -591,6 +598,11 @@ sap.ui.define([
         _syncSetupChart: function () {
             var oChart = this.byId("syncTrendChart");
             if (!oChart) { return; }
+            /* hover tooltip: the viz property alone is not enough, a VizTooltip has to be connected to the chart */
+            if (!this._oTrendTooltip) {
+                this._oTrendTooltip = new VizTooltip({});
+                this._oTrendTooltip.connect(oChart.getVizUid());
+            }
             oChart.setVizProperties({
                 title: { visible: false },
                 legend: { visible: false },
@@ -604,8 +616,26 @@ sap.ui.define([
                     line: { width: 2.5, marker: { visible: true, shape: "circle", size: 6 } }
                 },
                 valueAxis: { title: { visible: false } },
-                valueAxis2: { title: { visible: false }, label: { formatString: "0'%'" } },
+                valueAxis2: { title: { visible: false }, label: { formatString: '0"%"' } },
                 categoryAxis: { title: { visible: false } }
+            });
+        },
+
+        /* Axis titles of the trend (left: number of syncs, right: synchronization rate); needs the i18n model. */
+        _syncSetTrendAxisTitles: function () {
+            var oChart = this.byId("syncTrendChart");
+            if (!oChart) { return; }
+            oChart.setVizProperties({
+                valueAxis: { title: { visible: true, text: this._t("sync.trendAxisSyncs") } },
+                /* same color as the sync rate line */
+                valueAxis2: {
+                    title: {
+                        visible: true,
+                        text: this._t("sync.trendAxisRate"),
+                        applyAxislineColor: false,
+                        style: { color: COLORS.rateLine }
+                    }
+                }
             });
         },
 
