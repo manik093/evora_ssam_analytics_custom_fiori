@@ -3,7 +3,7 @@ sap.ui.define([
 ], function (BlockBase) {
     "use strict";
 
-    var VIEW_NAME = "evora.ssamanalyticstool.ext.main.blocks.TechnicalUtilizationBlock";
+    var VIEW_NAME = "evora.ssamanalyticstool.ext.main.blocks.technicalUtilization.TechnicalUtilizationBlock";
 
     /**
      * Block for the "Technician Utilization" tab.

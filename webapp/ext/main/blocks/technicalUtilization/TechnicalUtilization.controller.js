@@ -66,7 +66,7 @@ sap.ui.define([
         return (v >= 0 ? "▲ " : "▼ ") + Math.abs(v).toFixed(decimals) + (unit || "");
     }
 
-    return Controller.extend("evora.ssamanalyticstool.ext.main.blocks.TechnicalUtilization", {
+    return Controller.extend("evora.ssamanalyticstool.ext.main.blocks.technicalUtilization.TechnicalUtilization", {
 
         /* ---------- lifecycle ---------- */
         /*
@@ -722,7 +722,7 @@ sap.ui.define([
             if (!this._pColumnDialog) {
                 this._pColumnDialog = Fragment.load({
                     id: this.getView().getId(),
-                    name: "evora.ssamanalyticstool.ext.main.blocks.fragments.ColumnSettingsDialog",
+                    name: "evora.ssamanalyticstool.ext.main.blocks.technicalUtilization.fragments.ColumnSettingsDialog",
                     controller: this
                 }).then(function (oDialog) {
                     that.getView().addDependent(oDialog);

@@ -5,7 +5,7 @@ sap.ui.define([
     "use strict";
 
     // Page controller (based on BaseController). The tab logic lives in the block controllers:
-    // blocks/TechnicalUtilization.controller.js (Technician Utilization) and
+    // blocks/technicalUtilization/TechnicalUtilization.controller.js (Technician Utilization) and
     // blocks/syncHealth/SyncHealth.controller.js (Sync Health).
     return BaseController.extend("evora.ssamanalyticstool.ext.main.controller.Main", {
 
