@@ -10,7 +10,7 @@
         </VBox>
         <MessageStrip text="{ui>/sync/error/daily}" type="Error" showIcon="true" visible="{= !!${ui>/sync/error/daily} }"/>
         <HBox wrap="Wrap" renderType="Bare" class="ssamCalRow">
-            <!-- grid, month labels, version markers and the colour legend (escaped HTML from SyncRateTab._renderCalendar) -->
+            <!-- grid, month labels, version markers and the colour legend (escaped HTML from SyncHealth.controller._renderCalendar) -->
             <core:HTML content="{ui>/sync/daily/html}" preferDOM="false" sanitizeContent="false"/>
 
             <!-- facts column -->

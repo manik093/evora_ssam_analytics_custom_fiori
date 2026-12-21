@@ -1,20 +1,33 @@
 sap.ui.define([
     "evora/ssamanalyticstool/ext/main/controller/BaseController",
-    "evora/ssamanalyticstool/ext/main/controller/SyncRateTab",
     "sap/ui/core/Fragment"
-], function (BaseController, SyncRateTab, Fragment) {
+], function (BaseController, Fragment) {
     "use strict";
 
-    // Page controller (based on BaseController). The Technician Utilization tab logic lives in
-    // blocks/TechnicalUtilization.controller.js (used by the block view). The Sync Health tab's fragments are
-    // part of Main.view.xml; their logic lives in controller/SyncRateTab.js and is mixed in here.
-    return BaseController.extend("evora.ssamanalyticstool.ext.main.controller.Main", Object.assign({}, SyncRateTab, {
+    // Page controller (based on BaseController). The tab logic lives in the block controllers:
+    // blocks/TechnicalUtilization.controller.js (Technician Utilization) and
+    // blocks/syncHealth/SyncHealth.controller.js (Sync Health).
+    return BaseController.extend("evora.ssamanalyticstool.ext.main.controller.Main", {
 
         onInit: function () {
             if (BaseController.prototype.onInit) {
                 BaseController.prototype.onInit.apply(this, arguments);
             }
-            this._initSyncRate();
+            this._selectSyncTabForDeepLink();
+        },
+
+        /*
+         * Deep link / reload from the technician drill-down: it leaves the filters in "syncShared.pending".
+         * Select the Sync Health tab so its block is created and picks them up.
+         */
+        _selectSyncTabForDeepLink: function () {
+            try {
+                var oShared = this.getAppComponent().getModel("syncShared");
+                var oTabs = this.byId("ssamTabs");
+                if (oTabs && oShared && oShared.getProperty("/pending")) {
+                    oTabs.setSelectedKey("syncHealth");
+                }
+            } catch (e) { /* no shared model: stay on the default tab */ }
         },
 
         // ---------- help / information dialog ----------
@@ -42,5 +55,5 @@ sap.ui.define([
                 });
             }
         }
-    }));
+    });
 });

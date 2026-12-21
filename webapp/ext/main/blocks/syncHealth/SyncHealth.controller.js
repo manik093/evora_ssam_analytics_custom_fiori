@@ -1,4 +1,6 @@
 sap.ui.define([
+    "sap/ui/core/mvc/Controller",
+    "sap/ui/core/Component",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/format/NumberFormat",
     "sap/ui/core/format/DateFormat",
@@ -7,20 +9,18 @@ sap.ui.define([
     "evora/ssamanalyticstool/model/PeriodHelper",
     "evora/ssamanalyticstool/model/SyncRateCalc",
     "evora/ssamanalyticstool/model/SyncRateService"
-], function (JSONModel, NumberFormat, DateFormat, MessageBox, MessageToast, PeriodHelper, Calc, SyncRateService) {
+], function (Controller, Component, JSONModel, NumberFormat, DateFormat, MessageBox, MessageToast, PeriodHelper, Calc, SyncRateService) {
     "use strict";
 
     /*
-     * SyncRateTab – controller logic of the "Sync Health" tab (Synchronization Rate, KPI 2).
+     * SyncHealth – controller of the "Sync Health" block (Synchronization Rate, KPI 2).
      *
-     * This is a mixin for Main.controller: the tab's fragments are part of Main.view.xml, so their event
-     * handlers (".onGo", ".onSyncGranularityChange", …) resolve on the Main controller. Keeping the code
-     * here keeps Main.controller small. All methods run with "this" = the Main controller.
+     * The block view (SyncHealthBlock.view.xml) uses this controller, so the event handlers of its fragments
+     * (".onGo", ".onSyncGranularityChange", …) resolve here. Same pattern as the Technician Utilization block.
      *
-     * Data lives in the view's "ui" JSON model:
-     *   /tab, /filter (shared filter bar incl. /filter/syncType), /apps, /techList, /syncTypes,
-     *   /sync/... (everything the sections show).
-     * The KPI 1 block view has its own "ui" model, which shadows this one inside the block.
+     * Data lives in the block view's own "ui" JSON model:
+     *   /filter (incl. /filter/syncType), /apps, /techList, /syncTypes, /sync/... (everything the sections show).
+     * The block loads its data on the first rendering, i.e. when the Sync Health tab is first opened.
      */
 
     var oInt = NumberFormat.getIntegerInstance({ groupingEnabled: true });
@@ -85,15 +85,14 @@ sap.ui.define([
         };
     }
 
-    return {
+    return Controller.extend("evora.ssamanalyticstool.ext.main.blocks.syncHealth.SyncHealth", {
 
         /* ---------- lifecycle ---------- */
 
-        /* Creates the "ui" model of the tab (called from Main.controller.onInit). */
-        _initSyncRate: function () {
+        /* Creates the "ui" model of the block. */
+        onInit: function () {
             var today = startOfDay(new Date());
             this._syncUi = new JSONModel({
-                tab: "utilization",
                 currentDate: today,
                 filter: {
                     from: today, to: today, periodType: "THIS_MONTH", periodState: "None", periodHint: "",
@@ -119,22 +118,43 @@ sap.ui.define([
 
         /* ---------- hand-over to / from the technician drill-down ---------- */
 
+        /*
+         * Returns the app component. A plain controller has no getAppComponent() like the FPM PageController has,
+         * so the owner chain of the block view is followed up to the AppComponent (it holds the router, the
+         * "syncShared" model and the manifest config). Falls back to the direct owner.
+         */
+        _getAppComponent: function () {
+            var oOwner = Component.getOwnerComponentFor(this.getView());
+            var oComp = oOwner;
+            while (oComp && !oComp.isA("sap.fe.core.AppComponent")) {
+                oComp = Component.getOwnerComponentFor(oComp);
+            }
+            return oComp || oOwner;
+        },
+
+        /* The scrollable page of the main view that hosts this block (null if not found). */
+        _getPage: function () {
+            var o = this.getView().getParent();
+            while (o && !(o.isA && o.isA("sap.m.Page"))) { o = o.getParent && o.getParent(); }
+            return o || null;
+        },
+
         _syncShared: function () {
-            try { return this.getAppComponent().getModel("syncShared"); } catch (e) { return null; }
+            try { return this._getAppComponent().getModel("syncShared"); } catch (e) { return null; }
         },
 
         /*
-         * Marks the tab as created, restores the scroll position when the drill-down returns via the main route and
-         * applies filters the drill-down left in "pending" (deep link / reload: the tab did not exist yet).
+         * Marks the block as created, restores the scroll position when the drill-down returns via the main route and
+         * applies filters the drill-down left in "pending" (deep link / reload: the block did not exist yet).
+         * Main.controller selects the Sync Health tab in that case, the block then loads with these filters.
          */
         _syncInitShared: function () {
-            var that = this;
             var oShared = this._syncShared();
             if (!oShared) { return; }
             oShared.setProperty("/mainReady", true);
 
             try {
-                var oRoute = this.getAppComponent().getRouter().getRoute("TechnicianUtilization");
+                var oRoute = this._getAppComponent().getRouter().getRoute("TechnicianUtilization");
                 if (oRoute) { oRoute.attachPatternMatched(this._syncOnMainRoute, this); }
             } catch (e) { /* no router */ }
 
@@ -148,17 +168,6 @@ sap.ui.define([
             this._syncUi.setProperty("/filter/from", p.from);
             this._syncUi.setProperty("/filter/to", p.to);
             this._syncSetFilters("CUSTOM", this._syncUi.getProperty("/filter/compare"));
-            this._syncUi.setProperty("/tab", "syncHealth");
-            /* models and the data source are available once the view renders */
-            var oDelegate = {
-                onAfterRendering: function () {
-                    that.getView().removeEventDelegate(oDelegate);
-                    var oTabs = that.byId("ssamTabs");
-                    if (oTabs) { oTabs.setSelectedKey("syncHealth"); }
-                    if (!that._pSyncStarted) { that._pSyncStarted = that._syncStart(); }
-                }
-            };
-            this.getView().addEventDelegate(oDelegate);
         },
 
         /* Back from the drill-down through the main route: scroll position as it was. */
@@ -167,17 +176,21 @@ sap.ui.define([
             var iTop = oShared && oShared.getProperty("/scrollTop");
             if (iTop === null || iTop === undefined) { return; }
             oShared.setProperty("/scrollTop", null);
-            var oPage = this.byId("ssamPage");
+            var oPage = this._getPage();
             setTimeout(function () { if (oPage) { oPage.scrollTo(iTop, 0); } }, 50);
         },
 
-        /* Tab switch: remembers the tab (Sync Type field visibility) and loads the Sync Health tab on first open. */
-        onTabSelect: function (oEvent) {
-            var sKey = oEvent.getParameter("key") || oEvent.getParameter("selectedKey");
-            this._syncUi.setProperty("/tab", sKey);
-            if (sKey === "syncHealth" && !this._pSyncStarted) {
-                this._pSyncStarted = this._syncStart();
-            }
+        /* Runs once before the first rendering (first open of the tab) and starts the initial load. */
+        onBeforeRendering: function () {
+            if (this._pSyncStarted) { return; }
+            this._pSyncStarted = this._syncStart();
+        },
+
+        onExit: function () {
+            try {
+                var oRoute = this._getAppComponent().getRouter().getRoute("TechnicianUtilization");
+                if (oRoute) { oRoute.detachPatternMatched(this._syncOnMainRoute, this); }
+            } catch (e) { /* no router */ }
         },
 
         /* First open: texts, configuration, value helps and target, then the first load. */
@@ -194,13 +207,13 @@ sap.ui.define([
         },
 
         _syncModel: function () {
-            return this.getView().getModel("analytics") || this.getAppComponent().getModel("analytics");
+            return this.getView().getModel("analytics") || this._getAppComponent().getModel("analytics");
         },
 
         /* sap.ui5/config: showTechnicianLevel (default true) and syncRate settings. */
         _syncConfig: function () {
             try {
-                var oComp = this.getAppComponent();
+                var oComp = this._getAppComponent();
                 var m = oComp.getManifestEntry("/sap.ui5/config") || {};
                 return { showTechnicianLevel: m.showTechnicianLevel, syncRate: m.syncRate || {} };
             } catch (e) {
@@ -888,7 +901,7 @@ sap.ui.define([
             var f = this._syncFilter;
             var oShared = this._syncShared();
             var oRouter = null;
-            try { oRouter = this.getAppComponent().getRouter(); } catch (e) { /* no router */ }
+            try { oRouter = this._getAppComponent().getRouter(); } catch (e) { /* no router */ }
             if (!oRouter || !oRouter.getRoute("syncTechnician") || this._syncConfig().showTechnicianLevel === false) {
                 MessageToast.show(this._t("sync.drillDownPending"));
                 return;
@@ -905,7 +918,7 @@ sap.ui.define([
                 });
                 oShared.setProperty("/filters", { from: f.from, to: f.to, apps: f.apps, syncType: f.syncType, seg: sSeg });
                 oShared.setProperty("/target", this._syncUi.getProperty("/sync/target"));
-                var oPage = this.byId("ssamPage");
+                var oPage = this._getPage();
                 oShared.setProperty("/scrollTop", oPage && oPage.getScrollDelegate() ? oPage.getScrollDelegate().getScrollTop() : null);
             }
             oRouter.navTo("syncTechnician", {
@@ -993,8 +1006,8 @@ sap.ui.define([
             var oCtx = oEvent.getSource().getBindingContext("ui");
             var sId = oCtx && oCtx.getProperty("link");
             var oTarget = sId && this.byId(sId);
-            var oPage = this.byId("ssamPage");
+            var oPage = this._getPage();
             if (oTarget && oPage) { oPage.scrollToElement(oTarget, 300); }
         }
-    };
+    });
 });

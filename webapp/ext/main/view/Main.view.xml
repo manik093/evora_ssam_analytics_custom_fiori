@@ -4,6 +4,7 @@
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
     xmlns:blocks="evora.ssamanalyticstool.ext.main.blocks"
+    xmlns:syncBlocks="evora.ssamanalyticstool.ext.main.blocks.syncHealth"
     height="100%">
 
     <Page id="ssamPage" showHeader="false" class="ssamPage">
@@ -21,8 +22,7 @@
             </HBox>
 
             <IconTabBar id="ssamTabs" selectedKey="utilization" expandable="false"
-                        headerMode="Inline" applyContentPadding="false" class="ssamTabs"
-                        select=".onTabSelect">
+                        headerMode="Inline" applyContentPadding="false" class="ssamTabs">
                 <items>
                     <IconTabFilter key="overview" text="Overview">
                         <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>
@@ -32,40 +32,8 @@
                         <blocks:TechnicalUtilizationBlock id="technicalUtilizationBlock" formAdjustment="None"/>
                     </IconTabFilter>
 
-                    <!-- Synchronization Rate (KPI 2). Logic: controller/SyncRateTab.js (mixed into Main.controller),
-                         data in the view's "ui" JSON model. Rows as in the handover's page structure. -->
                     <IconTabFilter key="syncHealth" text="Sync Health">
-                        <VBox class="ssamContent ssamSyncTab">
-                            <!-- 1 Page title, as-of -->
-                            <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.SyncHeader" type="XML"/>
-
-                            <!-- 1 Filter bar (shared with KPI 1, plus Sync Type) -->
-                            <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.blocks.fragments.FilterBar" type="XML"/>
-
-                            <!-- 2 Sync insights -->
-                            <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.Insights" type="XML"/>
-
-                            <!-- 3 Key figures -->
-                            <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.KeyFigures" type="XML"/>
-
-                            <!-- 4 Trend (2/3) | 5 Outcomes + 6 Initial vs. Delta stacked (1/3) -->
-                            <HBox wrap="Wrap" renderType="Bare" class="ssamSyncRow">
-                                <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.Trend" type="XML"/>
-                                <VBox renderType="Bare" class="ssamSyncStack">
-                                    <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.Outcomes" type="XML"/>
-                                    <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.InitialDelta" type="XML"/>
-                                </VBox>
-                            </HBox>
-
-                            <!-- 7 Daily sync health | 8 When syncs happen -->
-                            <HBox wrap="Wrap" renderType="Bare" class="ssamSyncRow">
-                                <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.DailyHealth" type="XML"/>
-                                <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.HourHeatmap" type="XML"/>
-                            </HBox>
-
-                            <!-- 9 Technician sync health -->
-                            <core:Fragment fragmentName="evora.ssamanalyticstool.ext.main.view.fragments.sync.TechnicianList" type="XML"/>
-                        </VBox>
+                        <syncBlocks:SyncHealthBlock id="syncHealthBlock" formAdjustment="None"/>
                     </IconTabFilter>
                     <IconTabFilter key="notifications" text="Notifications">
                         <MessageStrip text="This tab is not built yet." showIcon="true" class="sapUiSmallMargin"/>

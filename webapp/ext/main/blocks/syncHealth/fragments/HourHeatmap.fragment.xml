@@ -17,7 +17,7 @@
             </SegmentedButton>
         </HBox>
         <MessageStrip text="{ui>/sync/error/hours}" type="Error" showIcon="true" visible="{= !!${ui>/sync/error/hours} }"/>
-        <!-- 7 × 24 grid and legend (escaped HTML from SyncRateTab._renderHours) -->
+        <!-- 7 × 24 grid and legend (escaped HTML from SyncHealth.controller._renderHours) -->
         <core:HTML content="{ui>/sync/hours/html}" preferDOM="false" sanitizeContent="false"/>
     </VBox>
 

@@ -1,0 +1,84 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <HBox id="ssamFilterBar" wrap="Wrap" alignItems="Start" class="ssamPanel ssamFilterBar">
+
+        <!-- 1 Period Type -->
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterPeriodType}" labelFor="fPeriodType"/>
+            <Select id="fPeriodType" width="12rem" selectedKey="{ui>/filter/periodType}" change=".onFilterChange">
+                <core:Item key="TODAY" text="{i18n>xtit.periodType_TODAY}"/>
+                <core:Item key="THIS_WEEK" text="{i18n>xtit.periodType_THIS_WEEK}"/>
+                <core:Item key="THIS_MONTH" text="{i18n>xtit.periodType_THIS_MONTH}"/>
+                <core:Item key="THIS_QUARTER" text="{i18n>xtit.periodType_THIS_QUARTER}"/>
+                <core:Item key="THIS_YEAR" text="{i18n>xtit.periodType_THIS_YEAR}"/>
+                <core:Item key="CUSTOM" text="{i18n>xtit.periodType_CUSTOM}"/>
+            </Select>
+        </VBox>
+
+        <!-- 2 Period (editable only for Custom Date Range) -->
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterPeriod}" labelFor="fPeriod"/>
+            <DateRangeSelection id="fPeriod" width="22rem" displayFormat="medium" delimiter="–"
+                                dateValue="{ui>/filter/from}" secondDateValue="{ui>/filter/to}"
+                                editable="{= ${ui>/filter/periodType} === 'CUSTOM' }"
+                                maxDate="{ui>/currentDate}"
+                                valueState="{ui>/filter/periodState}"
+                                valueStateText="{i18n>xtit.periodInvalid}"
+                                change=".onCustomRangeChange"/>
+            <Text text="{ui>/filter/periodHint}" class="ssamMuted"/>
+        </VBox>
+
+        <!-- 3 Mobile Application -->
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterMobileApplication}" labelFor="fApp"/>
+            <MultiComboBox id="fApp" width="16rem" placeholder="{i18n>xtit.filterAllApplications}"
+                           selectedKeys="{ui>/filter/apps}" items="{ui>/apps}">
+                <core:Item key="{ui>MobileApplication}" text="{ui>MobileApplication}"/>
+            </MultiComboBox>
+        </VBox>
+
+        <!-- 3a Sync Type (Synchronization Rate only) -->
+        <VBox class="ssamFilter">
+            <Label text="{i18n>sync.filterSyncType}" labelFor="fSyncType"/>
+            <Select id="fSyncType" width="8.125rem" selectedKey="{ui>/filter/syncType}"
+                    items="{path: 'ui>/syncTypes', templateShareable: false}">
+                <core:Item key="{ui>SyncType}" text="{ui>SyncTypeText}"/>
+            </Select>
+        </VBox>
+
+        <!-- 4 Technician -->
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterTechnician}" labelFor="fTech"/>
+            <MultiComboBox id="fTech" width="16rem" placeholder="{i18n>xtit.filterAllTechnicians}" showSecondaryValues="true"
+                           selectedKeys="{ui>/filter/techs}" items="{path: 'ui>/techList', length: 5000}">
+                <core:ListItem key="{ui>MobileUser}" text="{ui>TechnicianName}" additionalText="{ui>MobileUser}"/>
+            </MultiComboBox>
+        </VBox>
+
+        <!-- 5 Compare With -->
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterCompareWith}" labelFor="fCompare"/>
+            <Select id="fCompare" width="14rem" selectedKey="{ui>/filter/compare}" change=".onFilterChange">
+                <core:Item key="PREVIOUS" text="{i18n>xtit.comparePreviousPeriod}"/>
+                <core:Item key="LAST_YEAR" text="{i18n>xtit.compareLastYear}"/>
+                <core:Item key="NONE" text="{i18n>xtit.compareNone}"/>
+            </Select>
+        </VBox>
+
+        <!-- 6 Comparison Period (read-only, never editable) -->
+        <VBox class="ssamFilter">
+            <Label text="{i18n>xtit.filterComparisonPeriod}" labelFor="fCompPeriod"/>
+            <Input id="fCompPeriod" width="22rem" editable="false" value="{ui>/filter/comparisonText}"
+                   tooltip="{= ${ui>/filter/compare} === 'NONE' ? ${i18n>xtit.notApplicable} : '' }"/>
+            <Text text="{ui>/filter/comparisonHint}" class="ssamMuted"/>
+        </VBox>
+
+        <!-- 7 Go -->
+        <VBox class="ssamFilter ssamFilterGo">
+            <Button text="{i18n>xtit.filterGo}" type="Emphasized" press=".onGo"/>
+        </VBox>
+    </HBox>
+
+</core:FragmentDefinition>
