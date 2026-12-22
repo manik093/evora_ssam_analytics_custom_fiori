@@ -1,6 +1,7 @@
 sap.ui.define([
-    "sap/ui/core/Control"
-], function (Control) {
+    "sap/ui/core/Control",
+    "sap/ui/core/ResizeHandler"
+], function (Control, ResizeHandler) {
     "use strict";
 
     /*
@@ -14,6 +15,7 @@ sap.ui.define([
      *   sessions [{ id, date: Date, minutes, status: "S"|"F"|"R"|"O", tip }]
      */
     var LEFT = 44, TOP = 10, COL_W = 28, HOUR_H = 18, H_FROM = 5, H_TO = 21, BOTTOM = 24, RIGHT = 8;
+    var MIN_COL_W = 14;   /* narrowest day column; below this the chart scrolls horizontally */
     var COLORS = { successful: "rgb(88,153,218)", failed: "rgb(187,0,0)", open: "rgb(186,195,204)",
         weekend: "rgb(247,248,249)", grid: "rgb(229,233,237)", text: "rgb(85,107,130)" };
 
@@ -41,29 +43,27 @@ sap.ui.define([
             }
         },
 
-        renderer: {
-            apiVersion: 2,
-            render: function (rm, oControl) {
-                var oDays = oControl.getDays();
-                rm.openStart("div", oControl);
-                rm.class("ssamSyncTimeline");
-                rm.openEnd();
-                if (oDays && oDays.start && oDays.end) {
+        /* Day columns are as wide as needed to fill iWidth px; the height is fixed. */
+        _buildSvg: function (iWidth) {
+            var oControl = this;
+            var oDays = oControl.getDays();
+            if (!(oDays && oDays.start && oDays.end)) { return ""; }
                     var n = Math.max(1, Math.min(31, dayDiff(oDays.start, oDays.end) + 1));
-                    var W = LEFT + n * COL_W + RIGHT;
+                    var colW = Math.max(MIN_COL_W, (iWidth - LEFT - RIGHT) / n);
+                    var W = LEFT + n * colW + RIGHT;
                     var H = TOP + (H_TO - H_FROM) * HOUR_H + BOTTOM;
                     var today = sod(new Date());
-                    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="max-width:' + (W * 1.6) + 'px" role="img">';
+                    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" style="display:block">';
 
                     /* weekend bands, day labels */
                     for (var i = 0; i < n; i++) {
                         var d = new Date(oDays.start.getFullYear(), oDays.start.getMonth(), oDays.start.getDate() + i);
-                        var x = LEFT + i * COL_W;
+                        var x = LEFT + i * colW;
                         if (d.getDay() === 0 || d.getDay() === 6) {
-                            svg += '<rect x="' + x + '" y="' + TOP + '" width="' + COL_W + '" height="' + (H_TO - H_FROM) * HOUR_H + '" fill="' + COLORS.weekend + '"/>';
+                            svg += '<rect x="' + x + '" y="' + TOP + '" width="' + colW + '" height="' + (H_TO - H_FROM) * HOUR_H + '" fill="' + COLORS.weekend + '"/>';
                         }
                         var bToday = sod(d).getTime() === today.getTime();
-                        svg += '<text x="' + (x + COL_W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (bToday ? 9 : 10) +
+                        svg += '<text x="' + (x + colW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (bToday ? 9 : 10) +
                             '" fill="' + COLORS.text + '"' + (bToday ? ' font-weight="bold"' : "") + ">" +
                             esc(bToday ? oControl.getTodayText() : d.getDate()) + "</text>";
                     }
@@ -81,7 +81,7 @@ sap.ui.define([
                         var col = dayDiff(oDays.start, s.date);
                         if (col < 0 || col >= n) { return; }
                         var hours = Math.max(H_FROM, Math.min(H_TO, s.minutes / 60));
-                        var cx = LEFT + col * COL_W + COL_W / 2 + offset(s.id);
+                        var cx = LEFT + col * colW + colW / 2 + offset(s.id) * (colW / COL_W);
                         var cy = TOP + (hours - H_FROM) * HOUR_H;
                         var mark;
                         if (s.status === "S") {
@@ -96,8 +96,35 @@ sap.ui.define([
                         svg += "<g>" + mark + "<title>" + esc(s.tip) + "</title></g>";
                     });
 
-                    rm.unsafeHtml(svg + "</svg>");
-                }
+            return svg + "</svg>";
+        },
+
+        onBeforeRendering: function () { this._iFitWidth = 0; },
+
+        onAfterRendering: function () {
+            this._sResizeId = this._sResizeId || ResizeHandler.register(this, this._fit.bind(this));
+            this._fit();
+        },
+
+        exit: function () {
+            if (this._sResizeId) { ResizeHandler.deregister(this._sResizeId); this._sResizeId = null; }
+        },
+
+        _fit: function () {
+            var oDom = this.getDomRef();
+            var w = oDom && oDom.clientWidth;
+            if (!w || Math.abs(w - (this._iFitWidth || 0)) < 2) { return; }
+            this._iFitWidth = w;
+            oDom.innerHTML = this._buildSvg(w);
+        },
+
+        renderer: {
+            apiVersion: 2,
+            render: function (rm, oControl) {
+                rm.openStart("div", oControl);
+                rm.class("ssamSyncTimeline");
+                rm.openEnd();
+                rm.unsafeHtml(oControl._buildSvg(oControl._iFitWidth || 920));
                 rm.close("div");
             }
         }
