@@ -79,7 +79,7 @@ sap.ui.define([
             initDelta: { mode: "syncs", data: null, segments: [], legend: [], centerValue: "", centerLabel: "",
                 rateTitle: "", rateHtml: "", calloutHtml: "" },
             daily: { html: "", facts: {} },
-            hours: { mode: "volume", matrix: null, html: "", subtitle: "" },
+            hours: { mode: "failure", matrix: null, html: "", subtitle: "" },
             techs: { all: [], rows: [], counts: { all: 0, failures: 0, below: 0, open: 0 }, segment: "all",
                 search: "", title: "", footer: "" }
         };

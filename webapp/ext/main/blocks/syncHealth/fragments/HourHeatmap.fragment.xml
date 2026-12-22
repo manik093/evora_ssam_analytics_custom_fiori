@@ -11,8 +11,8 @@
             </VBox>
             <SegmentedButton selectedKey="{ui>/sync/hours/mode}" selectionChange=".onSyncHourMode" class="ssamSyncSegment">
                 <items>
-                    <SegmentedButtonItem key="volume" text="{i18n>sync.hoursVolume}"/>
                     <SegmentedButtonItem key="failure" text="{i18n>sync.hoursFailureRate}"/>
+                    <SegmentedButtonItem key="volume" text="{i18n>sync.hoursVolume}"/>
                 </items>
             </SegmentedButton>
         </HBox>
