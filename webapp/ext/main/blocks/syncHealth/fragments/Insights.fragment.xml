@@ -1,27 +1,31 @@
 <core:FragmentDefinition
     xmlns="sap.m"
-    xmlns:core="sap.ui.core">
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:card="sap.f.cards">
 
     <!-- Section 2: Sync Insights – up to four rule-based finding cards (texts built in the controller) -->
     <VBox id="syncInsightsSection" class="ssamSyncSection" busy="{ui>/sync/busy/insights}" busyIndicatorDelay="0">
         <Title text="{i18n>sync.insightsTitle}" level="H3" titleStyle="H5"/>
         <Text text="{i18n>sync.insightsSubtitle}" class="ssamMuted"/>
         <HBox wrap="Wrap" renderType="Bare" class="ssamInsightRow" items="{ui>/sync/insights}">
-            <VBox class="ssamInsight">
-                <customData>
+            <f:Card class="ssamInsightCard">
+                <f:customData>
                     <core:CustomData key="kind" value="{ui>kind}" writeToDom="true"/>
-                </customData>
-                <HBox alignItems="Start">
-                    <core:Icon src="{= ${ui>kind} === 'warning' ? 'sap-icon://warning' : 'sap-icon://message-information' }"
-                               class="ssamInsightIcon"/>
-                    <VBox>
-                        <Text text="{ui>title}" class="ssamInsightTitle"/>
+                </f:customData>
+                <f:header>
+                    <card:Header title="{ui>title}" titleMaxLines="3"
+                                 iconSrc="{= ${ui>kind} === 'warning' ? 'sap-icon://warning' : 'sap-icon://message-information' }"
+                                 iconDisplayShape="Circle" iconSize="XS"/>
+                </f:header>
+                <f:content>
+                    <VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
                         <Text text="{ui>body}" class="ssamInsightBody"/>
                         <Link text="{ui>linkText}" visible="{= !!${ui>link} }" press=".onSyncInsightLink"
                               class="ssamInsightLink"/>
                     </VBox>
-                </HBox>
-            </VBox>
+                </f:content>
+            </f:Card>
         </HBox>
     </VBox>
 
