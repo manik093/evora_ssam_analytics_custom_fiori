@@ -148,7 +148,9 @@
 
 /* section 7: calendar heatmap */
 .ssamCalRow { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-.ssamCalGrid { display: grid; grid-template-columns: 28px repeat(12, 18px); gap: 4px; align-items: center; }
+.ssamCal { flex: 1 1 360px; min-width: 0; }
+.ssamCalGrid { display: grid; grid-template-columns: 28px repeat(12, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.ssamCalGrid .ssamCalCell { width: 100%; height: 30px; }
 .ssamCalLbl { font-size: 11px; color: rgb(85,107,130); }
 .ssamCalMonth { font-size: 11px; color: rgb(85,107,130); white-space: nowrap; overflow: visible; }
 .ssamCalCell { display: inline-block; width: 18px; height: 18px; border-radius: 3px; box-sizing: border-box; }
@@ -163,7 +165,7 @@
 .ssamCalLegend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: rgb(85,107,130); margin-top: 10px; align-items: center; }
 .ssamCalLegend span { display: inline-flex; align-items: center; gap: 4px; }
 .ssamCalLegend .ssamCalCell, .ssamCalLegend .ssamHeatCell { width: 12px; height: 12px; }
-.ssamCalFacts { flex: 1 1 200px; min-width: 200px; }
+.ssamCalFacts { flex: 0 1 220px; min-width: 200px; }
 .ssamFact { margin-bottom: 12px; }
 .sapMText.ssamFactValue { font-size: 16px; font-weight: bold; color: rgb(19,30,41); }
 
