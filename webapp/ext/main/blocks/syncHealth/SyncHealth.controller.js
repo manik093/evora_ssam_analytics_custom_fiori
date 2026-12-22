@@ -606,7 +606,7 @@ sap.ui.define([
                     line: { width: 2.5, marker: { visible: true, shape: "circle", size: 6 } }
                 },
                 valueAxis: { title: { visible: false } },
-                valueAxis2: { title: { visible: false }, label: { formatString: '0"%"' } },
+                valueAxis2: { title: { visible: false }, label: { formatString: "0" } },
                 categoryAxis: { title: { visible: false } }
             });
         },
