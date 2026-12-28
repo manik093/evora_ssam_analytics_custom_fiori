@@ -500,6 +500,8 @@ sap.ui.define([
             var oBinding = oTable.getBinding("items");
             var iTotal = oBinding && oBinding.getLength ? oBinding.getLength() : oTable.getItems().length;
             this._ui.setProperty("/sessions/footer", this._t("sync.sessionsFooter", [Math.min(oTable.getItems().length, iTotal), iTotal]));
+            /* title count follows the active filter (All / Initial / Delta) */
+            this._ui.setProperty("/sessions/title", this._t("sync.sessionsTitle", [int(iTotal)]));
         },
 
         onSessionsExport: function () {
